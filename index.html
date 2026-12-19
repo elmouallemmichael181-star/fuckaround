@@ -38,7 +38,15 @@ main{padding-bottom:48px}
 .up{color:var(--up)}.dn{color:var(--dn)}
 .heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-flow:dense;gap:6px;margin-top:16px}
 .tile{border-radius:10px;padding:10px;min-height:86px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);border:1px solid var(--line);text-align:left;text-decoration:none}
-.tile b{font:800 16px/1.1 "Red Hat Display",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tile{position:relative}
+.badge{width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;line-height:1;color:#151a23;font-weight:800;flex:none}
+.tile .badge{position:absolute;top:8px;right:8px}
+.tile.big .badge{width:28px;height:28px;font-size:14px}
+.rec{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:14px;padding:6px 18px 16px;margin:18px 0}
+.rec .lbl{font:800 clamp(24px,5vw,32px)/1.15 "Red Hat Display",sans-serif;margin:4px 0 8px}
+.rec p{margin:8px 0;max-width:75ch}
+.reccard h3{display:flex;align-items:center;gap:8px}
+.tile b{padding-right:26px;font:800 16px/1.1 "Red Hat Display",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
 .tile span{font-size:13px}
 .tile.big{grid-column:span 2;grid-row:span 2;min-height:178px}
 .tile.big b{font-size:26px}
@@ -123,7 +131,7 @@ footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:
       <div class="status"><span id="upd">Loading…</span><button class="btn" id="refresh" type="button">Refresh</button></div>
     </div>
     <nav id="tabs" aria-label="Sections">
-      <a href="#overview">Overview</a><a href="#picks">Picks</a><a href="#stocks">Stocks</a><a href="#crypto">Crypto</a><a href="#memes">Meme coins</a><a href="#dex">Hot on DEX</a><a href="#watchlist">Watchlist</a>
+      <a href="#overview">Overview</a><a href="#recommendations">Recommendations</a><a href="#stocks">Stocks</a><a href="#crypto">Crypto</a><a href="#memes">Meme coins</a><a href="#dex">Hot on DEX</a><a href="#watchlist">Watchlist</a>
     </nav>
   </div>
 </header>
@@ -134,7 +142,7 @@ footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:
 const CG='https://api.coingecko.com/api/v3', DS='https://api.dexscreener.com', FH='https://finnhub.io/api/v1', WK='https://en.wikipedia.org/w/api.php';
 const $=s=>document.querySelector(s), main=$('#main');
 const store={get(k,d){try{const v=localStorage.getItem('mt:'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('mt:'+k,JSON.stringify(v))}catch{}}};
-const TABS=['overview','picks','stocks','crypto','memes','dex','watchlist'];
+const TABS=['overview','recommendations','stocks','crypto','memes','dex','watchlist'];
 const S={
   stars:store.get('stars',[]),
   tickers:store.get('tickers',['AAPL','MSFT','NVDA','TSLA','AMZN','GOOGL','META','AMD','PLTR','COIN','MSTR','GME']),
@@ -170,7 +178,7 @@ const riskTag=r=>`<span class="risk rk${r}">${RISK[r]} risk</span>`;
 const signal=s=>s>=68?'Bullish':s>=56?'Leaning bullish':s>=44?'Neutral':s>=32?'Leaning bearish':'Bearish';
 const sigColor=s=>s>=56?'var(--up)':s>=44?'var(--r2)':'var(--dn)';
 const sigTag=s=>`<span class="sig"><span class="meter"><i style="width:${s}%;background:${sigColor(s)}"></i></span>${signal(s)}</span>`;
-const isStable=c=>Math.abs((num(c.current_price)??0)-1)<.03&&Math.abs(num(c.price_change_percentage_24h)??0)<1;
+const isStable=c=>{const p=num(c.current_price)??0,h=Math.abs(num(c.price_change_percentage_24h)??0),w=Math.abs(num(c.price_change_percentage_7d_in_currency)??0);return (Math.abs(p-1)<.03&&h<1)||(p>.9&&p<1.25&&h<.6&&w<1.5)};
 function volOf(a){
   if(!Array.isArray(a)||a.length<20)return null;
   const r=[];for(let i=1;i<a.length;i++)if(a[i-1]>0&&a[i]>0)r.push(Math.log(a[i]/a[i-1]));
@@ -186,7 +194,7 @@ function coinA(c){
   let trend=0,avg=null;if(sp&&sp.length>20){avg=sp.reduce((x,y)=>x+y,0)/sp.length;trend=sp[sp.length-1]>avg?1:-1}
   const vm=mc?(num(c.total_volume)||0)/mc:0;
   const why=[];let s=50;
-  if(stable){why.push(['n','Stablecoin: built to stay at $1, so there is no price upside.']);return {risk,score:50,why,vol,stable,meme,mc,h24,d7}}
+  if(stable){why.push(['n','Stablecoin: built to stay at $1, so there is no price upside.']);return {risk,score:50,why,vol,stable,meme,mc,h24,d7,kind:'coin'}}
   s+=clamp(d7,-30,30)*.8;why.push([d7>=0?'g':'b',`${sgn(d7)} over 7 days.`]);
   s+=clamp(h24,-15,15)*.7;why.push([h24>=0?'g':'b',`${sgn(h24)} in the last 24 hours.`]);
   if(trend){s+=trend*6;why.push([trend>0?'g':'b',`Price is ${trend>0?'above':'below'} its 7-day average${avg?` of ${usd(avg)}`:''}.`])}
@@ -195,7 +203,7 @@ function coinA(c){
   why.push(['n',`Market cap ${big(mc)}${sizeR<=1?': one of the largest, most traded assets':sizeR>=3?': small, so it can move a lot on little money':''}.`]);
   if(vol!=null)why.push(['n',`Price swings about ${(vol/Math.sqrt(365)).toFixed(1)}% on a typical day (based on the last 7 days).`]);
   if(meme)why.push(['b','Meme coin: price is driven by hype and attention, not earnings or use.']);
-  return {risk,score:Math.round(clamp(s,1,99)),why,vol,stable,meme,mc,h24,d7};
+  return {risk,score:Math.round(clamp(s,1,99)),why,vol,stable,meme,mc,h24,d7,avg,trend,kind:'coin'};
 }
 function stockA(t){
   const q=S.stocks[t];if(!q||num(q.c)==null||q.missing||q.error)return null;
@@ -214,7 +222,7 @@ function stockA(t){
   if(beta!=null)why.push([beta>1.5?'b':'n',`Beta ${beta.toFixed(2)}: moves about ${beta.toFixed(1)}× as much as the overall market.`]);
   if(mc)why.push(['n',`Market cap ${big(mc)}.`]);
   if(!m.metric)why.push(['n','Some company numbers are still loading, so this signal is partial.']);
-  return {risk,score:Math.round(clamp(s,1,99)),why,beta,hi,lo,pos,pe,mc,r,ret};
+  return {risk,score:Math.round(clamp(s,1,99)),why,beta,hi,lo,pos,pe,mc,r,ret,kind:'stock'};
 }
 function dexA(p){
   const liq=num(p.liquidity?.usd)??0,ageH=p.pairCreatedAt?(Date.now()-p.pairCreatedAt)/36e5:0,tx=p.txns?.h24||{},b=tx.buys||0,se=tx.sells||0,h24=num(p.priceChange?.h24)??0;
@@ -224,8 +232,18 @@ function dexA(p){
   if(liq<5e4){s-=12;why.push(['b',`Only ${big(liq)} of liquidity: even small sales move the price a lot, and it can be pulled.`])}else why.push(['n',`${big(liq)} of liquidity in its main pool.`]);
   if(ageH<24){s-=6;why.push(['b','Less than a day old.'])}else why.push(['n',`Trading for ${age(p.pairCreatedAt)}.`]);
   why.push(['b','New promoted tokens have no track record, and many are designed to be dumped on buyers.']);
-  return {risk,score:Math.round(clamp(s,1,99)),why,liq,ageH};
+  return {risk,score:Math.round(clamp(s,1,99)),why,liq,ageH,kind:'dex'};
 }
+const REC={
+  consider:{label:'Worth considering',col:'var(--up)',txt:'The numbers point up and the risk is manageable. Of everything on this page, setups like this are the steadier ones to buy into.'},
+  spec:{label:'Speculative only',col:'var(--r3)',txt:'The numbers point up, but the risk is high. Treat any buy as a gamble and keep it small enough that losing all of it would be fine.'},
+  watch:{label:'Wait and watch',col:'var(--r2)',txt:'Mixed picture with no clear edge right now. Waiting for a clearer trend is the patient move.'},
+  avoid:{label:'Avoid for now',col:'var(--dn)',txt:'The numbers point down right now. Buying while the price is falling is the harder way to make a profit.'},
+  stable:{label:'Not for profit',col:'var(--dim)',txt:'Stablecoins are built to stay at $1. Useful for parking money, not for making it.'}};
+const recKey=a=>a.stable?'stable':a.score>=62?(a.risk<=2?'consider':'spec'):a.score>=45?'watch':'avoid';
+const arrow=a=>a.stable?'=':a.score>=56?'▲':a.score<44?'▼':'•';
+const badge=a=>`<span class="badge" style="background:${RC[a.risk]}" title="${RISK[a.risk]} risk, ${a.stable?'stablecoin':signal(a.score)}" aria-label="${RISK[a.risk]} risk, ${a.stable?'stablecoin':signal(a.score)}">${arrow(a)}</span>`;
+const badgeKey=()=>`<div class="legend" style="align-items:center;font-size:13px;color:var(--dim)">Corner badge: colour = risk and volatility ${RISK.map((l,i)=>`<span style="display:inline-flex;align-items:center;gap:4px"><span class="badge" style="background:${RC[i]};width:14px;height:14px"></span>${l}</span>`).join('')} · arrow = signal: ▲ up, • flat, ▼ down</div>`;
 function difficulty(a){
   if(a.stable)return ['Not an investment','Stablecoins are built to stay at $1, so holding one earns nothing from price.'];
   const d=a.risk*14+(100-a.score)*.45;
@@ -356,7 +374,7 @@ function picks(){
   (S.dex||[]).forEach(p=>out.push({go:`dex:${p.chainId}:${p.baseToken?.address}`,kind:'DEX',name:p.baseToken?.name,sym:p.baseToken?.symbol,img:p.info?.imageUrl,price:p.priceUsd,ch:p.priceChange?.h24,a:dexA(p)}));
   return out;
 }
-const pickRow=p=>`<a class="row" href="#${esc(p.go)}"><span class="dot" style="background:${RC[p.a.risk]}" title="${RISK[p.a.risk]} risk"></span><div class="n">${esc(p.name)}<small class="s">${esc(p.sym)}</small></div><span>${sigTag(p.a.score)}</span>${pct(p.ch)}</a>`;
+const pickRow=p=>`<a class="row" href="#${esc(p.go)}">${badge(p.a)}<div class="n">${esc(p.name)}<small class="s">${esc(p.sym)}</small></div><span class="sig" title="${signal(p.a.score)}"><span class="meter" style="width:44px"><i style="width:${p.a.score}%;background:${sigColor(p.a.score)}"></i></span>${p.a.score}</span>${pct(p.ch)}</a>`;
 
 // ---------- views ----------
 function overview(){
@@ -366,20 +384,20 @@ function overview(){
   const by=[...movers].sort((a,b)=>b.price_change_percentage_24h-a.price_change_percentage_24h);
   const mt=cs.reduce((s,c)=>s+(num(c.market_cap)||0),0),up=movers.filter(c=>c.price_change_percentage_24h>0).length;
   const pk=picks().sort((a,b)=>b.a.score-a.a.score);
-  const safe=pk.filter(p=>p.a.risk<=1).slice(0,6),bold=pk.filter(p=>p.a.risk>=2&&p.a.risk<=3).slice(0,6);
+  const safe=pk.filter(p=>recKey(p.a)==='consider').slice(0,6),bold=pk.filter(p=>recKey(p.a)==='spec').slice(0,6);
   const mini=(c,v)=>`<a class="row" href="#coin:${esc(c.id)}">${img(c.image)}<div class="n">${esc(c.name)}<small class="s">${esc(c.symbol)}</small></div><span>${usd(c.current_price)}</span>${pct(v)}</a>`;
   return `${errLine('coins')}
   <h2>${up} of ${movers.length} top coins are up today</h2>
-  <p class="note">Top 250 coins hold ${big(mt)} in market cap. Below are the 40 biggest non-stablecoins, shaded by 24h change. The dot shows risk. Tap one for details.</p>
-  <div class="heat">${top.map((c,i)=>{const a=coinA(c);return `<a class="tile${i<2?' big':''}" href="#coin:${esc(c.id)}" style="background:${tint(c.price_change_percentage_24h)}"><b><span class="dot" style="background:${RC[a.risk]}"></span>${sym(c.symbol)}</b><span>${usd(c.current_price)}<br>${pct(c.price_change_percentage_24h)}</span></a>`}).join('')}</div>
+  <p class="note">Top 250 coins hold ${big(mt)} in market cap. Below are the 40 biggest non-stablecoins, shaded by 24h change. Tap one for details.</p>${badgeKey()}
+  <div class="heat">${top.map((c,i)=>{const a=coinA(c);return `<a class="tile${i<2?' big':''}" href="#coin:${esc(c.id)}" style="background:${tint(c.price_change_percentage_24h)}">${badge(a)}<b>${sym(c.symbol)}</b><span>${usd(c.current_price)}<br>${pct(c.price_change_percentage_24h)}</span></a>`}).join('')}</div>
   <div class="cols" style="margin-top:24px">
-    <div class="card"><h3>Strongest signals, lower risk</h3>${safe.map(pickRow).join('')||'<p class="empty">Loading…</p>'}</div>
-    <div class="card"><h3>Strongest signals, higher risk</h3>${bold.map(pickRow).join('')||'<p class="empty">Loading…</p>'}</div>
+    <div class="card"><h3>Worth considering</h3>${safe.map(pickRow).join('')||'<p class="empty">Loading…</p>'}</div>
+    <div class="card"><h3>Speculative only</h3>${bold.map(pickRow).join('')||'<p class="empty">Loading…</p>'}</div>
     <div class="card"><h3>Biggest gainers, 24h</h3>${by.slice(0,6).map(c=>mini(c,c.price_change_percentage_24h)).join('')}</div>
     <div class="card"><h3>Biggest losers, 24h</h3>${by.slice(-6).reverse().map(c=>mini(c,c.price_change_percentage_24h)).join('')}</div>
     <div class="card"><h3>Trending searches</h3>${errLine('trend')}${(S.trend||[]).slice(0,6).map(t=>`<a class="row" href="#coin:${esc(t.id)}">${img(t.thumb)}<div class="n">${esc(t.name)}<small class="s">${esc(t.symbol)}</small></div><span>${usd(t.data?.price)}</span>${pct(t.data?.price_change_percentage_24h?.usd)}</a>`).join('')||'<p class="empty">Loading…</p>'}</div>
   </div>
-  <p class="note" style="margin-top:16px"><a href="#picks">See all picks ranked by signal →</a></p>`;
+  <p class="note" style="margin-top:16px"><a href="#recommendations">See all recommendations →</a></p>`;
 }
 
 function picksView(){
@@ -389,12 +407,18 @@ function picksView(){
   if(S.pk!=='all')rows=rows.filter(p=>p.kind===S.pk);
   rows.sort((a,b)=>b.a.score-a.a.score);
   const kinds=['all','Stock','Crypto','Meme','DEX'];
-  return `<h2>Every option, ranked by signal</h2>
-  <p class="note">The signal (0–100) is worked out from the numbers on each item's page: recent price trend, momentum and, for stocks, analyst ratings, valuation and the 52-week range. The colour is the risk level. Tap anything to see exactly why it scored that way.${S.key?'':' Add your Finnhub key in Stocks to include stocks.'}</p>
+  const all=picks().sort((a,b)=>b.a.score-a.a.score),grp=k=>all.filter(p=>recKey(p.a)===k);
+  const card=(k,list)=>`<div class="card reccard" style="border-top:4px solid ${REC[k].col}"><h3 style="color:${REC[k].col}">${REC[k].label}</h3><p class="note" style="margin-top:0">${REC[k].txt}</p>${list.slice(0,8).map(pickRow).join('')||'<p class="empty">Nothing here right now.</p>'}</div>`;
+  return `<h2>Recommendations</h2>
+  <p class="note">Each recommendation comes only from the numbers on that item's page. Tap anything to see its full reasoning.${S.key?'':' Add your Finnhub key in Stocks to include stocks.'}</p>
+  ${badgeKey()}
+  <div class="cols" style="margin-top:12px">${card('consider',grp('consider'))}${card('spec',grp('spec'))}${card('watch',grp('watch'))}${card('avoid',[...grp('avoid')].reverse())}</div>
+  <h2>Full ranking</h2>
+  <p class="note">Signal (0–100) from recent price trend, momentum and, for stocks, analyst ratings, valuation and the 52-week range. Filter by risk or type.</p>
   <div class="tools"><div class="chips" role="group" aria-label="Risk">${['all',0,1,2,3,4].map(r=>`<button type="button" class="chipbtn" data-pr="${r}" aria-pressed="${String(S.pr)===String(r)}">${r==='all'?'All risk levels':`<span class="dot" style="background:${RC[r]}"></span>${RISK[r]}`}</button>`).join('')}</div></div>
   <div class="tools" style="margin-top:0"><div class="chips" role="group" aria-label="Type">${kinds.map(k=>`<button type="button" class="chipbtn" data-pk="${k}" aria-pressed="${S.pk===k}">${k==='all'?'All types':k==='DEX'?'DEX tokens':k+(k==='Meme'?' coins':k==='Stock'?'s':'')}</button>`).join('')}</div></div>
-  ${rows.length?`<div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Name</th><th class="l">Type</th><th class="l">Risk</th><th class="l">Signal</th><th>Score</th><th>Price</th><th>24h</th></tr></thead><tbody>
-  ${rows.slice(0,200).map((p,i)=>`<tr data-go="${esc(p.go)}"><td class="l">${i+1}</td><td class="l"><a class="coin" href="#${esc(p.go)}" style="color:inherit;text-decoration:none">${img(p.img)}${esc(p.name)}<small class="s">${esc(p.sym)}</small></a></td><td class="l"><span class="chip">${esc(p.kind)}</span></td><td class="l">${riskTag(p.a.risk)}</td><td class="l">${sigTag(p.a.score)}</td><td>${p.a.score}</td><td>${usd(p.price)}</td><td>${pct(p.ch)}</td></tr>`).join('')}
+  ${rows.length?`<div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Name</th><th class="l">Type</th><th class="l">Recommendation</th><th class="l">Risk</th><th class="l">Signal</th><th>Score</th><th>Price</th><th>24h</th></tr></thead><tbody>
+  ${rows.slice(0,200).map((p,i)=>`<tr data-go="${esc(p.go)}"><td class="l">${i+1}</td><td class="l"><a class="coin" href="#${esc(p.go)}" style="color:inherit;text-decoration:none">${img(p.img)}${esc(p.name)}<small class="s">${esc(p.sym)}</small></a></td><td class="l"><span class="chip">${esc(p.kind)}</span></td><td class="l" style="color:${REC[recKey(p.a)].col};font-weight:700">${REC[recKey(p.a)].label}</td><td class="l">${riskTag(p.a.risk)}</td><td class="l">${sigTag(p.a.score)}</td><td>${p.a.score}</td><td>${usd(p.price)}</td><td>${pct(p.ch)}</td></tr>`).join('')}
   </tbody></table></div>`:'<p class="empty">Nothing matches these filters.</p>'}`;
 }
 
@@ -459,9 +483,27 @@ function lineChart(pts){
   <p class="note">90 days · low ${usd(mn)} · high ${usd(mx)}</p>`;
 }
 const stat=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
-function verdict(a){
-  const [lvl,txt]=difficulty(a);
-  return `<div class="verdict">
+function verdict(a,price){
+  const [lvl,txt]=difficulty(a),k=recKey(a),R=REC[k];
+  let ret='',chg='';
+  if(a.kind==='coin'&&!a.stable){
+    if(a.vol!=null)ret=`In a typical month the price moves up or down about ${Math.round(a.vol/Math.sqrt(12))}%, based on how much it has swung over the last week.`;
+    if(a.avg)chg=a.trend>0?`This weakens if the price drops back below ${usd(a.avg)}, its 7-day average.`:`This improves if the price climbs back above ${usd(a.avg)}, its 7-day average.`;
+  }else if(a.kind==='stock'){
+    if(a.hi&&a.lo)ret=`Over the past year it traded between ${usd(a.lo)} and ${usd(a.hi)}, so the high was ${Math.round((a.hi/a.lo-1)*100)}% above the low.${a.beta!=null?` It tends to move about ${a.beta.toFixed(1)}× as much as the overall market.`:''}`;
+    if(a.hi&&a.lo)chg=a.pos>=.5?`This weakens if analysts turn negative or the price slides toward its 52-week low of ${usd(a.lo)}.`:`This improves if the price recovers toward its 52-week high of ${usd(a.hi)} or analysts upgrade it.`;
+  }else if(a.kind==='dex'){
+    ret='Tokens like this can double or lose 90% of their value within days.';
+    chg='This turns quickly if sells overtake buys or liquidity is pulled from the pool.';
+  }
+  return `<section class="rec" style="border-left-color:${R.col}"><h2 style="margin-top:12px">Recommendation</h2>
+    <div class="lbl" style="color:${R.col}">${R.label}${price!=null&&!a.stable?` <span style="color:var(--dim);font-size:.6em;font-weight:700">at ${usd(price)}</span>`:''}</div>
+    <p>${R.txt}</p>
+    ${ret?`<p><b>Possible return vs. risk:</b> ${ret}</p>`:''}
+    ${chg?`<p><b>What would change this:</b> ${chg}</p>`:''}
+    <p class="note">Based only on the numbers on this page, recalculated with every price update. Not a prediction or financial advice.</p>
+  </section>
+  <div class="verdict">
     <div class="vbox" style="border-color:${RC[a.risk]}"><div class="k">Risk</div><div class="v" style="color:${RC[a.risk]}">${RISK[a.risk]}</div></div>
     <div class="vbox"><div class="k">Signal right now</div><div class="v" style="color:${a.stable?'var(--ink)':sigColor(a.score)}">${a.stable?'Not applicable':`${signal(a.score)} · ${a.score}/100`}</div></div>
     <div class="vbox"><div class="k">How hard to profit</div><div class="v">${lvl}</div></div>
@@ -503,7 +545,7 @@ function detailView(){
     <div class="dhead">${img(c.image||info?.image?.large).replace('<img','<img style="width:48px;height:48px"')}<h2>${esc(c.name)}</h2><span class="chip">${sym(c.symbol)}</span>${a.meme?'<span class="chip">Meme coin</span>':''}${starBtn(c)}</div>
     <div class="price">${usd(c.current_price)}</div>
     <div class="chg"><span>24h ${pct(md?.price_change_percentage_24h??c.price_change_percentage_24h)}</span><span>7d ${pct(md?.price_change_percentage_7d??c.price_change_percentage_7d_in_currency)}</span><span>30d ${pct(md?.price_change_percentage_30d)}</span><span>1y ${pct(md?.price_change_percentage_1y)}</span></div>
-    ${verdict(a2)}
+    ${verdict(a2,c.current_price)}
     <div class="grid2">
       <section><h2>Price, last 90 days</h2>${lineChart(d.chart)}
         <div class="stats">${stat('Market cap',big(c.market_cap))}${stat('Rank','#'+esc(info?.market_cap_rank??c.market_cap_rank??'–'))}${stat('Volume 24h',big(c.total_volume))}${stat('All-time high',usd(md?.ath?.usd))}${stat('Circulating supply',cnt(md?.circulating_supply))}${stat('Max supply',md?.max_supply?cnt(md.max_supply):'No cap')}${info?.genesis_date?stat('Launched',esc(info.genesis_date)):''}${info?.hashing_algorithm?stat('Algorithm',esc(info.hashing_algorithm)):''}</div>
@@ -524,7 +566,7 @@ function detailView(){
     <div class="dhead">${img(p.logo).replace('<img','<img style="width:48px;height:48px"')}<h2>${esc(p.name||t)}</h2><span class="chip">${esc(t)}</span>${p.exchange?`<span class="chip">${esc(p.exchange)}</span>`:''}</div>
     <div class="price">${usd(q.c)}</div>
     <div class="chg"><span>Today ${pct(q.dp)} (${num(q.d)!=null?(q.d>=0?'+':'')+usd(Math.abs(q.d)).replace('$',q.d<0?'-$':'$'):'–'})</span><span>1 year ${pct(x['52WeekPriceReturnDaily'])}</span></div>
-    ${verdict(a)}
+    ${verdict(a,q.c)}
     <div class="grid2">
       <section><h2>Where the price sits</h2>
         ${a.hi&&a.lo?`<div class="range"><i style="left:${(a.pos*100).toFixed(1)}%"></i></div><div class="chg" style="justify-content:space-between"><span>52-week low ${usd(a.lo)}</span><span>high ${usd(a.hi)}</span></div>`:'<p class="note">52-week range loading…</p>'}
@@ -547,7 +589,7 @@ function detailView(){
   <div class="price">${usd(p.priceUsd)}</div>
   <div class="chg"><span>5m ${pct(p.priceChange?.m5)}</span><span>1h ${pct(p.priceChange?.h1)}</span><span>6h ${pct(p.priceChange?.h6)}</span><span>24h ${pct(p.priceChange?.h24)}</span></div>
   <div class="warn">Brand-new, promoted token. There is no company behind most of these and no news coverage. Many are built to be dumped on buyers.</div>
-  ${verdict(a)}
+  ${verdict(a,p.priceUsd)}
   <div class="grid2">
     <section><h2>Trading activity</h2><div class="stats">${stat('Liquidity',big(p.liquidity?.usd))}${stat('Market cap',big(p.marketCap??p.fdv))}${stat('Volume 24h',big(p.volume?.h24))}${stat('Age',age(p.pairCreatedAt))}${stat('Buys / sells 24h',`${cnt(tx.h24?.buys)} / ${cnt(tx.h24?.sells)}`)}${stat('Buys / sells 1h',`${cnt(tx.h1?.buys)} / ${cnt(tx.h1?.sells)}`)}${stat('Exchange',esc(p.dexId||'–'))}</div>
     ${safeUrl(p.url)?`<p><a href="${safeUrl(p.url)}" target="_blank" rel="noopener">Open chart on DexScreener</a></p>`:''}</section>
@@ -557,14 +599,14 @@ function detailView(){
 }
 
 // ---------- render & routing ----------
-const route=()=>{const h=location.hash.slice(1);return /^(coin|stock|dex):/.test(h)?'detail':TABS.includes(h)?h:'overview'};
+const route=()=>{const h=location.hash.slice(1)==='picks'?'recommendations':location.hash.slice(1);return /^(coin|stock|dex):/.test(h)?'detail':TABS.includes(h)?h:'overview'};
 function render(){
   const t=route();if(t!=='detail')lastTab=t;
   const f=document.activeElement?.id,sel=f==='q'?[$('#q').selectionStart,$('#q').selectionEnd]:null;
   const navT=t==='detail'?(S.det?.kind==='stock'?'stocks':S.det?.kind==='dex'?'dex':''):t;
   document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+navT?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   const open=[...main.querySelectorAll('details[open]')].length>0;
-  main.innerHTML=t==='overview'?overview():t==='picks'?picksView():t==='crypto'?`<h2>Top 250 cryptocurrencies</h2>${legend()}${coinTable(S.coins,'coins')}`:t==='memes'?`<h2>Top 100 meme coins</h2><p class="note">Meme coins get one extra step of risk because their price runs on hype rather than use.</p>${coinTable(S.memes,'memes')}`:t==='dex'?dexView():t==='stocks'?stocksView():t==='watchlist'?watchView():detailView();
+  main.innerHTML=t==='overview'?overview():t==='recommendations'?picksView():t==='crypto'?`<h2>Top 250 cryptocurrencies</h2>${legend()}${coinTable(S.coins,'coins')}`:t==='memes'?`<h2>Top 100 meme coins</h2><p class="note">Meme coins get one extra step of risk because their price runs on hype rather than use.</p>${coinTable(S.memes,'memes')}`:t==='dex'?dexView():t==='stocks'?stocksView():t==='watchlist'?watchView():detailView();
   if(open)main.querySelectorAll('details').forEach(x=>x.open=true);
   if(f&&$('#'+f)){$('#'+f).focus();if(sel)$('#q').setSelectionRange(...sel)}
   $('#upd').textContent=S.loading?'Updating…':S.updated?'Updated '+S.updated.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Loading…';
