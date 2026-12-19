@@ -4,66 +4,114 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Market tracker</title>
-<meta name="description" content="Live tracker for crypto, meme coins, hot DEX tokens and stocks, with a personal watchlist.">
+<meta name="description" content="Live tracker for stocks, crypto, meme coins and hot DEX tokens, with risk ratings, buy signals, company backgrounds and news.">
+<meta name="theme-color" content="#151a23">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1433;--panel:#121d45;--line:#22306a;--ink:#eef1ff;--dim:#9aa5d6;--up:#4fc1c6;--dn:#e8452c;--acc:#f7e463;--blue:#3b4fd8}
+:root{color-scheme:dark;--bg:#151a23;--panel:#1c2230;--panel2:#222a3a;--line:#2b3445;--ink:#e4e7ee;--dim:#98a1b3;--up:#7cc6a4;--dn:#e88b7f;--acc:#9cc2ff;
+--r0:#78b6e8;--r1:#86c79b;--r2:#dcc26e;--r3:#e59c62;--r4:#e2706f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 a{color:var(--acc)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 10px}
-h1{font:800 clamp(26px,5vw,40px)/1.05 "Red Hat Display",sans-serif;margin:0;letter-spacing:-.01em}
-h2{font:800 24px/1.1 "Red Hat Display",sans-serif;margin:28px 0 12px}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0 8px}
+h1{font:800 clamp(24px,5vw,36px)/1.05 "Red Hat Display",sans-serif;margin:0}
+h2{font:800 22px/1.2 "Red Hat Display",sans-serif;margin:28px 0 10px}
+h3{font:800 17px/1.3 "Red Hat Display",sans-serif;margin:12px 0 6px}
 .status{margin-left:auto;display:flex;gap:10px;align-items:center;color:var(--dim);font-size:14px}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
-.btn:hover{border-color:var(--blue)}
-.btn.pri{background:var(--acc);color:#0b1433;border-color:var(--acc);font-weight:700}
-nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px}
-nav a{flex:none;text-decoration:none;color:var(--dim);padding:10px 14px;border-radius:10px;font-weight:700;min-height:44px;display:flex;align-items:center}
-nav a[aria-current]{background:var(--panel);color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:#10151f;border-color:var(--acc);font-weight:700}
+nav{display:flex;gap:2px;overflow-x:auto;padding-bottom:8px}
+nav a{flex:none;text-decoration:none;color:var(--dim);padding:10px 13px;border-radius:10px;font-weight:700;min-height:44px;display:flex;align-items:center}
+nav a[aria-current]{background:var(--panel);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
 main{padding-bottom:48px}
 .note{color:var(--dim);font-size:14px;margin:6px 0}
-.warn{background:#2a1a2e;border:1px solid #5a2a3a;border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0}
+.warn{background:#2a2226;border:1px solid #4a3236;border-radius:12px;padding:12px 14px;font-size:14px;margin:12px 0}
 .err{color:var(--dn);font-size:14px}
 .up{color:var(--up)}.dn{color:var(--dn)}
-.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));grid-auto-flow:dense;gap:6px;margin-top:18px}
-.tile{border-radius:10px;padding:10px;min-height:86px;display:flex;flex-direction:column;justify-content:space-between;color:#0b1433;border:0;text-align:left}
-.tile b{font:800 17px/1.1 "Red Hat Display",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile span{font-size:13px;font-weight:700}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));grid-auto-flow:dense;gap:6px;margin-top:16px}
+.tile{border-radius:10px;padding:10px;min-height:86px;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink);border:1px solid var(--line);text-align:left;text-decoration:none}
+.tile b{font:800 16px/1.1 "Red Hat Display",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.tile span{font-size:13px}
 .tile.big{grid-column:span 2;grid-row:span 2;min-height:178px}
-.tile.big b{font-size:28px}
+.tile.big b{font-size:26px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px}
-.card h3{font:800 18px "Red Hat Display",sans-serif;margin:10px 0 4px}
-.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
-.row:first-of-type{border-top:0}
-.row img,.coin img{width:24px;height:24px;border-radius:50%;background:var(--line)}
-.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row small,.coin small{color:var(--dim);text-transform:uppercase;margin-left:6px}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px 10px}
+.row{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px;color:inherit;text-decoration:none}
+.card h3+.row{border-top:0}
+.row img,.coin img{width:24px;height:24px;border-radius:50%;background:var(--line);flex:none}
+.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small.s{color:var(--dim);text-transform:uppercase;margin-left:6px;font-size:12px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 8px;align-items:center}
 .tools input,.tools select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 12px}
 .tools input{flex:1 1 220px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipbtn{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chipbtn[aria-pressed=true]{background:var(--panel2);border-color:var(--acc)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
 th{color:var(--dim);font-weight:500;font-size:13px;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+th.l,td.l{text-align:left}
+tbody tr[data-go]{cursor:pointer}
+tbody tr[data-go]:hover{background:var(--panel)}
 .coin{display:flex;align-items:center;gap:8px}
 .star{background:none;border:0;font-size:20px;width:44px;height:44px;color:var(--dim);margin:-10px 0}
-.star[aria-pressed=true]{color:var(--acc)}
-.spark{display:block}
+.star[aria-pressed=true]{color:#e6c66e}
 .chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--dim)}
-.empty{padding:28px 0;color:var(--dim)}
+.risk{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px 3px 8px;border-radius:99px;white-space:nowrap}
+.risk::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.rk0{color:var(--r0);background:color-mix(in srgb,var(--r0) 14%,transparent)}
+.rk1{color:var(--r1);background:color-mix(in srgb,var(--r1) 14%,transparent)}
+.rk2{color:var(--r2);background:color-mix(in srgb,var(--r2) 14%,transparent)}
+.rk3{color:var(--r3);background:color-mix(in srgb,var(--r3) 14%,transparent)}
+.rk4{color:var(--r4);background:color-mix(in srgb,var(--r4) 14%,transparent)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.sig{display:inline-flex;align-items:center;gap:8px;font-size:14px}
+.meter{width:64px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block}
+.meter i{display:block;height:100%;border-radius:3px}
+.empty{padding:24px 0;color:var(--dim)}
 .skel{height:86px;border-radius:10px;background:var(--panel);animation:p 1.2s infinite alternate}
 @keyframes p{to{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.skel{animation:none}}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+/* detail */
+.back{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:700;margin-top:12px}
+.dhead{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+.dhead img{width:48px;height:48px;border-radius:12px;background:var(--panel)}
+.dhead h2{margin:0;font-size:clamp(24px,5vw,34px)}
+.price{font:800 clamp(28px,6vw,44px)/1.1 "Red Hat Display",sans-serif;margin:6px 0}
+.chg{display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--dim)}
+.verdict{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:18px 0}
+.vbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.vbox .k{color:var(--dim);font-size:13px}
+.vbox .v{font:800 22px/1.25 "Red Hat Display",sans-serif;margin-top:4px}
+.why{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 18px 14px}
+.why ul{margin:6px 0;padding-left:20px}
+.why li{margin:6px 0}
+.why li::marker{color:var(--dim)}.why li.g::marker{color:var(--up)}.why li.b::marker{color:var(--dn)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat .k{color:var(--dim);font-size:13px}
+.stat .v{font-weight:700;font-variant-numeric:tabular-nums}
+.about p{margin:0 0 12px;max-width:72ch}
+.news{list-style:none;margin:0;padding:0}
+.news li{padding:12px 0;border-top:1px solid var(--line)}
+.news li:first-child{border-top:0}
+.news a{font-weight:700;text-decoration:none;color:var(--ink)}
+.news a:hover{color:var(--acc)}
+.news p{margin:4px 0 0;color:var(--dim);font-size:14px}
+.range{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,var(--dn),var(--r2),var(--up));opacity:.7;margin:18px 0 6px}
+.range i{position:absolute;top:-5px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
+svg.chart{display:block;width:100%;height:200px}
 footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:16px 0 32px}
 </style>
 </head>
@@ -75,53 +123,135 @@ footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding:
       <div class="status"><span id="upd">Loading…</span><button class="btn" id="refresh" type="button">Refresh</button></div>
     </div>
     <nav id="tabs" aria-label="Sections">
-      <a href="#overview">Overview</a><a href="#crypto">Crypto</a><a href="#memes">Meme coins</a><a href="#dex">Hot on DEX</a><a href="#stocks">Stocks</a><a href="#watchlist">Watchlist</a>
+      <a href="#overview">Overview</a><a href="#picks">Picks</a><a href="#stocks">Stocks</a><a href="#crypto">Crypto</a><a href="#memes">Meme coins</a><a href="#dex">Hot on DEX</a><a href="#watchlist">Watchlist</a>
     </nav>
   </div>
 </header>
-<main class="wrap" id="main" aria-live="polite"></main>
-<footer class="wrap">Prices from CoinGecko, DexScreener and Finnhub, refreshed every 90 seconds while this page is open. Market data only, not financial advice. Meme coins and new DEX tokens are extremely volatile and many are scams.</footer>
+<main class="wrap" id="main"></main>
+<footer class="wrap">Prices from CoinGecko, DexScreener and Finnhub; company backgrounds from CoinGecko and Wikipedia. Prices refresh every 90 seconds and news every 5 minutes while the page is open. Signals and risk ratings are calculated only from the numbers shown on this page. They describe what the data says right now, not what will happen next, and are not financial advice.</footer>
 <script>
 {
-const CG='https://api.coingecko.com/api/v3', DS='https://api.dexscreener.com', FH='https://finnhub.io/api/v1';
+const CG='https://api.coingecko.com/api/v3', DS='https://api.dexscreener.com', FH='https://finnhub.io/api/v1', WK='https://en.wikipedia.org/w/api.php';
 const $=s=>document.querySelector(s), main=$('#main');
 const store={get(k,d){try{const v=localStorage.getItem('mt:'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('mt:'+k,JSON.stringify(v))}catch{}}};
-const TABS=['overview','crypto','memes','dex','stocks','watchlist'];
+const TABS=['overview','picks','stocks','crypto','memes','dex','watchlist'];
 const S={
   stars:store.get('stars',[]),
   tickers:store.get('tickers',['AAPL','MSFT','NVDA','TSLA','AMZN','GOOGL','META','AMD','PLTR','COIN','MSTR','GME']),
   key:store.get('key',''),
-  sort:'mcap',q:'',
-  coins:null,memes:null,trend:null,dex:null,extra:[],stocks:{},err:{},updated:null,loading:false
+  meta:store.get('smeta',{}),
+  sort:'mcap',q:'',pr:'all',pk:'all',
+  coins:null,memes:null,trend:null,dex:null,extra:[],stocks:{},err:{},updated:null,loading:false,
+  det:null
 };
+let memeIds=new Set(),lastTab='overview';
 
 // ---------- formatting ----------
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>typeof v==='number'&&isFinite(v)?v:(v!=null&&v!==''&&isFinite(+v)?+v:null);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const usd=v=>{v=num(v);if(v==null)return '–';if(v>=1)return '$'+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});if(v===0)return '$0';return '$'+v.toLocaleString('en-US',{maximumSignificantDigits:4})};
 const big=v=>{v=num(v);return v==null?'–':'$'+new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v)};
-const pct=v=>{v=num(v);if(v==null)return '<span>–</span>';return `<span class="${v>=0?'up':'dn'}">${v>=0?'+':''}${v.toFixed(2)}%</span>`};
+const cnt=v=>{v=num(v);return v==null?'–':new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(v)};
+const sgn=v=>(v>=0?'+':'')+v.toFixed(2)+'%';
+const pct=v=>{v=num(v);return v==null?'<span>–</span>':`<span class="${v>=0?'up':'dn'}">${sgn(v)}</span>`};
 const safeUrl=u=>/^https:\/\//.test(u||'')?esc(u):'';
 const img=u=>safeUrl(u)?`<img src="${safeUrl(u)}" alt="" loading="lazy">`:'<img alt="">';
+const ago=ms=>{const m=(Date.now()-ms)/6e4;return m<60?Math.max(1,Math.round(m))+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
 const age=t=>{if(!t)return '–';const h=(Date.now()-t)/36e5;return h<24?Math.max(1,Math.round(h))+'h':Math.round(h/24)+'d'};
-const heat=v=>{v=num(v)??0;const t=Math.min(1,Math.abs(v)/10);return v>=0?`color-mix(in srgb,#4fc1c6 ${35+t*65}%,#f7e463)`:`color-mix(in srgb,#e8452c ${35+t*65}%,#f7e463)`};
-function spark(a,w=110,h=32){
-  if(!Array.isArray(a)||a.length<2)return '';
-  const step=Math.max(1,Math.floor(a.length/56)),p=a.filter((_,i)=>i%step===0),mn=Math.min(...p),mx=Math.max(...p),r=mx-mn||1;
-  const pts=p.map((v,i)=>`${(i/(p.length-1)*w).toFixed(1)},${(h-2-(v-mn)/r*(h-4)).toFixed(1)}`).join(' ');
-  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="${p[p.length-1]>=p[0]?'#4fc1c6':'#e8452c'}" stroke-width="1.6" points="${pts}"/></svg>`;
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const tint=v=>{v=num(v)??0;const t=Math.min(1,Math.abs(v)/10);return `color-mix(in srgb,${v>=0?'#7cc6a4':'#e88b7f'} ${10+t*32}%,#1c2230)`};
+const sym=s=>esc(String(s||'').toUpperCase());
+
+// ---------- analysis: everything here uses only numbers the page shows ----------
+const RISK=['Low','Moderate','Elevated','High','Extreme'];
+const RC=['var(--r0)','var(--r1)','var(--r2)','var(--r3)','var(--r4)'];
+const riskTag=r=>`<span class="risk rk${r}">${RISK[r]} risk</span>`;
+const signal=s=>s>=68?'Bullish':s>=56?'Leaning bullish':s>=44?'Neutral':s>=32?'Leaning bearish':'Bearish';
+const sigColor=s=>s>=56?'var(--up)':s>=44?'var(--r2)':'var(--dn)';
+const sigTag=s=>`<span class="sig"><span class="meter"><i style="width:${s}%;background:${sigColor(s)}"></i></span>${signal(s)}</span>`;
+const isStable=c=>Math.abs((num(c.current_price)??0)-1)<.03&&Math.abs(num(c.price_change_percentage_24h)??0)<1;
+function volOf(a){
+  if(!Array.isArray(a)||a.length<20)return null;
+  const r=[];for(let i=1;i<a.length;i++)if(a[i-1]>0&&a[i]>0)r.push(Math.log(a[i]/a[i-1]));
+  if(r.length<10)return null;
+  const m=r.reduce((x,y)=>x+y,0)/r.length,sd=Math.sqrt(r.reduce((x,y)=>x+(y-m)**2,0)/r.length);
+  return sd*Math.sqrt(24*365)*100; // annualised %, from hourly points
+}
+function coinA(c){
+  const stable=isStable(c),mc=num(c.market_cap)||0,sp=c.sparkline_in_7d?.price,vol=volOf(sp);
+  const h24=num(c.price_change_percentage_24h_in_currency??c.price_change_percentage_24h)??0,d7=num(c.price_change_percentage_7d_in_currency)??0;
+  const meme=memeIds.has(c.id),sizeR=mc>=1e11?0:mc>=1e10?1:mc>=1e9?2:mc>=1e8?3:4,volR=vol==null?sizeR:vol<50?0:vol<80?1:vol<120?2:vol<180?3:4;
+  const risk=stable?0:clamp(Math.round((sizeR+volR)/2)+(meme?1:0),0,4);
+  let trend=0,avg=null;if(sp&&sp.length>20){avg=sp.reduce((x,y)=>x+y,0)/sp.length;trend=sp[sp.length-1]>avg?1:-1}
+  const vm=mc?(num(c.total_volume)||0)/mc:0;
+  const why=[];let s=50;
+  if(stable){why.push(['n','Stablecoin: built to stay at $1, so there is no price upside.']);return {risk,score:50,why,vol,stable,meme,mc,h24,d7}}
+  s+=clamp(d7,-30,30)*.8;why.push([d7>=0?'g':'b',`${sgn(d7)} over 7 days.`]);
+  s+=clamp(h24,-15,15)*.7;why.push([h24>=0?'g':'b',`${sgn(h24)} in the last 24 hours.`]);
+  if(trend){s+=trend*6;why.push([trend>0?'g':'b',`Price is ${trend>0?'above':'below'} its 7-day average${avg?` of ${usd(avg)}`:''}.`])}
+  if(d7>60){s-=12;why.push(['b','Up more than 60% in a week: sharp run-ups like this often pull back.'])}
+  if(vm<.01){s-=5;why.push(['b','Very little trading for its size, which makes it harder to sell quickly.'])}
+  why.push(['n',`Market cap ${big(mc)}${sizeR<=1?': one of the largest, most traded assets':sizeR>=3?': small, so it can move a lot on little money':''}.`]);
+  if(vol!=null)why.push(['n',`Price swings about ${(vol/Math.sqrt(365)).toFixed(1)}% on a typical day (based on the last 7 days).`]);
+  if(meme)why.push(['b','Meme coin: price is driven by hype and attention, not earnings or use.']);
+  return {risk,score:Math.round(clamp(s,1,99)),why,vol,stable,meme,mc,h24,d7};
+}
+function stockA(t){
+  const q=S.stocks[t];if(!q||num(q.c)==null||q.missing||q.error)return null;
+  const m=S.meta[t]||{},x=m.metric||{},p=m.profile||{},r=(m.rec||[])[0];
+  const mc=(num(x.marketCapitalization)??num(p.marketCapitalization)??0)*1e6,beta=num(x.beta),hi=num(x['52WeekHigh']),lo=num(x['52WeekLow']);
+  const sizeR=!mc?2:mc>=2e11?0:mc>=1e10?1:mc>=2e9?2:mc>=3e8?3:4,betaR=beta==null?sizeR:beta<.8?0:beta<1.2?1:beta<1.6?2:beta<2.2?3:4;
+  let risk=Math.round((sizeR+betaR)/2);if(hi&&lo&&hi/lo>3)risk++;risk=clamp(risk,0,4);
+  const why=[];let s=50;
+  if(r){const n=r.strongBuy+r.buy+r.hold+r.sell+r.strongSell;if(n){const c=(2*r.strongBuy+r.buy-r.sell-2*r.strongSell)/n;s+=c*10;
+    why.push([c>.3?'g':c<-.1?'b':'n',`Analysts (${esc(r.period||'latest')}): ${r.strongBuy+r.buy} of ${n} rate it buy, ${r.hold} hold, ${r.sell+r.strongSell} sell.`])}}
+  const dp=num(q.dp)??0;s+=clamp(dp,-6,6)*1.2;why.push([dp>=0?'g':'b',`${sgn(dp)} today.`]);
+  const ret=num(x['52WeekPriceReturnDaily']);if(ret!=null){s+=clamp(ret,-60,60)*.15;why.push([ret>=0?'g':'b',`${sgn(ret)} over the past year.`])}
+  let pos=null;if(hi&&lo&&hi>lo){pos=clamp((q.c-lo)/(hi-lo),0,1);s+=(pos-.5)*8;why.push([pos>=.5?'g':'b',`Trading ${Math.round(pos*100)}% of the way between its 52-week low (${usd(lo)}) and high (${usd(hi)}).`])}
+  const pe=num(x.peTTM??x.peBasicExclExtraTTM??x.peExclExtraTTM);
+  if(pe!=null){if(pe<0||pe>80){s-=5;why.push(['b',pe<0?'Not currently profitable (negative P/E).':`P/E of ${pe.toFixed(0)}: the price assumes a lot of future growth.`])}else why.push(['n',`P/E of ${pe.toFixed(0)}${pe<15?': cheap relative to earnings':pe>35?': priced for growth':''}.`])}
+  if(beta!=null)why.push([beta>1.5?'b':'n',`Beta ${beta.toFixed(2)}: moves about ${beta.toFixed(1)}× as much as the overall market.`]);
+  if(mc)why.push(['n',`Market cap ${big(mc)}.`]);
+  if(!m.metric)why.push(['n','Some company numbers are still loading, so this signal is partial.']);
+  return {risk,score:Math.round(clamp(s,1,99)),why,beta,hi,lo,pos,pe,mc,r,ret};
+}
+function dexA(p){
+  const liq=num(p.liquidity?.usd)??0,ageH=p.pairCreatedAt?(Date.now()-p.pairCreatedAt)/36e5:0,tx=p.txns?.h24||{},b=tx.buys||0,se=tx.sells||0,h24=num(p.priceChange?.h24)??0;
+  const risk=liq>=1e6&&ageH>=24*30?3:4,why=[];let s=50;
+  s+=clamp(h24,-80,80)*.15;why.push([h24>=0?'g':'b',`${sgn(h24)} in the last 24 hours.`]);
+  if(b+se){const f=(b-se)/(b+se);s+=f*25;why.push([f>=0?'g':'b',`${cnt(b)} buys vs ${cnt(se)} sells in 24 hours.`])}
+  if(liq<5e4){s-=12;why.push(['b',`Only ${big(liq)} of liquidity: even small sales move the price a lot, and it can be pulled.`])}else why.push(['n',`${big(liq)} of liquidity in its main pool.`]);
+  if(ageH<24){s-=6;why.push(['b','Less than a day old.'])}else why.push(['n',`Trading for ${age(p.pairCreatedAt)}.`]);
+  why.push(['b','New promoted tokens have no track record, and many are designed to be dumped on buyers.']);
+  return {risk,score:Math.round(clamp(s,1,99)),why,liq,ageH};
+}
+function difficulty(a){
+  if(a.stable)return ['Not an investment','Stablecoins are built to stay at $1, so holding one earns nothing from price.'];
+  const d=a.risk*14+(100-a.score)*.45;
+  const lvl=d<32?'Steady, but slow':d<50?'Moderate':d<70?'Hard':'Very hard';
+  const txt=[
+    'Prices here move slowly. Big losses are less likely, but so are big gains: profit tends to come from holding over months or years, not days.',
+    'Expect real ups and downs, including drops of 20–30% in a bad stretch. It is large and widely traded, so you can usually get in and out easily.',
+    'Moves of 5–10% in a day happen. Profit can come quickly, and so can losses, so when you buy and sell matters a lot.',
+    'Drops of 50% or more are common for assets like this. Gains can be large, but most buyers who chase moves here lose money.',
+    'Most assets in this bracket end up losing most of their value. Treat it like a lottery ticket: only put in what you are fine losing completely.'][a.risk];
+  return [lvl,txt];
 }
 
 // ---------- data ----------
 async function get(url){
   const r=await fetch(url);
   if(r.status===429)throw new Error('Rate limited, will retry on next refresh');
+  if(r.status===401||r.status===403)throw new Error('Access refused (check your API key)');
   if(!r.ok)throw new Error('HTTP '+r.status);
   return r.json();
 }
+const pool=(n=>{let a=0;const q=[];const next=()=>{if(a>=n||!q.length)return;a++;const [f,res,rej]=q.shift();f().then(res,rej).finally(()=>{a--;next()})};return f=>new Promise((res,rej)=>{q.push([f,res,rej]);next()})})(4);
+const fh=path=>pool(()=>get(`${FH}${path}${path.includes('?')?'&':'?'}token=${encodeURIComponent(S.key)}`));
 const MK='&vs_currency=usd&sparkline=true&price_change_percentage=1h,24h,7d';
 async function loadCoins(){S.coins=await get(`${CG}/coins/markets?order=market_cap_desc&per_page=250&page=1${MK}`)}
-async function loadMemes(){S.memes=await get(`${CG}/coins/markets?category=meme-token&order=market_cap_desc&per_page=100&page=1${MK}`)}
+async function loadMemes(){S.memes=await get(`${CG}/coins/markets?category=meme-token&order=market_cap_desc&per_page=100&page=1${MK}`);memeIds=new Set(S.memes.map(c=>c.id))}
 async function loadTrend(){const d=await get(`${CG}/search/trending`);S.trend=(d.coins||[]).map(c=>c.item)}
 async function loadExtra(){
   const have=new Set([...(S.coins||[]),...(S.memes||[])].map(c=>c.id)),miss=S.stars.filter(id=>!have.has(id));
@@ -134,64 +264,150 @@ async function loadDex(){
   const pairs=(await Promise.all(Object.entries(byChain).map(([c,a])=>get(`${DS}/tokens/v1/${encodeURIComponent(c)}/${a.slice(0,30).map(encodeURIComponent).join(',')}`).catch(()=>[])))).flat();
   const best={};
   pairs.forEach(p=>{const k=(p.chainId+':'+p.baseToken?.address).toLowerCase();if(!best[k]||(p.liquidity?.usd||0)>(best[k].liquidity?.usd||0))best[k]=p});
-  S.dex=list.map(b=>{const p=best[(b.chainId+':'+b.tokenAddress).toLowerCase()];return p&&{...p,boost:b.totalAmount}}).filter(Boolean);
+  S.dex=list.map(b=>{const p=best[(b.chainId+':'+b.tokenAddress).toLowerCase()];return p&&{...p,blurb:b.description}}).filter(Boolean);
 }
 async function loadStocks(){
   if(!S.key)return;
   const out={};
   await Promise.all(S.tickers.map(async t=>{
-    try{const q=await get(`${FH}/quote?symbol=${encodeURIComponent(t)}&token=${encodeURIComponent(S.key)}`);out[t]=q&&q.t?q:{missing:true}}
+    try{const q=await fh(`/quote?symbol=${encodeURIComponent(t)}`);out[t]=q&&q.t?q:{missing:true}}
     catch(e){out[t]={error:e.message}}
   }));
   S.stocks=out;
   const errs=Object.values(out).filter(q=>q.error);
-  if(errs.length===S.tickers.length&&errs.length)throw new Error(/401|403/.test(errs[0].error)?'Finnhub rejected the API key':errs[0].error);
+  if(errs.length&&errs.length===S.tickers.length)throw new Error(errs[0].error);
+  loadMeta();
+}
+async function loadMeta(force){
+  if(!S.key)return;
+  const stale=S.tickers.filter(t=>force===t||!S.meta[t]||Date.now()-S.meta[t].t>6*36e5);
+  await Promise.all(stale.map(async t=>{
+    const [metric,rec,profile]=await Promise.all([fh(`/stock/metric?symbol=${encodeURIComponent(t)}&metric=all`).then(d=>d.metric||{}).catch(()=>null),fh(`/stock/recommendation?symbol=${encodeURIComponent(t)}`).catch(()=>null),fh(`/stock/profile2?symbol=${encodeURIComponent(t)}`).catch(()=>null)]);
+    if(metric||rec||profile){S.meta[t]={t:Date.now(),metric:metric||{},rec:Array.isArray(rec)?rec.slice(0,1):[],profile:profile||{}};render()}
+  }));
+  store.set('smeta',S.meta);
 }
 async function run(name,fn){try{await fn();delete S.err[name]}catch(e){S.err[name]=e.message||String(e)}render()}
 async function refresh(){
   if(S.loading)return;S.loading=true;$('#upd').textContent='Updating…';
-  await Promise.all([run('coins',loadCoins),run('memes',loadMemes),run('trend',loadTrend),run('dex',loadDex),run('stocks',loadStocks)]);
+  await Promise.all([run('memes',loadMemes),run('coins',loadCoins),run('trend',loadTrend),run('dex',loadDex),run('stocks',loadStocks)]);
   await run('extra',loadExtra);
   S.loading=false;S.updated=new Date();render();
 }
 
-// ---------- views ----------
+// ---------- detail data ----------
+const plain=html=>{const d=new DOMParser().parseFromString(String(html||''),'text/html');return (d.body.textContent||'').trim()};
+async function wiki(q){
+  const s=await get(`${WK}?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&format=json&origin=*`);
+  const t=s.query?.search?.[0]?.title;if(!t)return null;
+  const e=await get(`${WK}?action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=${encodeURIComponent(t)}&format=json&origin=*`);
+  const pg=Object.values(e.query?.pages||{})[0];
+  return pg?.extract?{title:pg.title,text:pg.extract,url:'https://en.wikipedia.org/wiki/'+encodeURIComponent(pg.title.replace(/ /g,'_'))}:null;
+}
+async function cryptoNews(name,symbol){
+  const all=await fh('/news?category=crypto');
+  const s=String(symbol||'').toUpperCase(),re=new RegExp(`\\b(${name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}${s.length>=3?'|'+s:''})\\b`,'i');
+  const hits=(all||[]).filter(n=>re.test(n.headline+' '+n.summary));
+  return hits.length>=2?{items:hits,match:true}:{items:(all||[]).slice(0,10),match:false};
+}
+function setDet(k,v){if(S.det&&S.det.key===k.key){Object.assign(S.det,v);render()}}
+async function loadDetail(force){
+  const h=location.hash.slice(1),[kind,...rest]=h.split(':'),id=rest.join(':');
+  if(!['coin','stock','dex'].includes(kind)){S.det=null;return}
+  if(S.det&&S.det.key===h&&!force)return;
+  const k={key:h};if(!S.det||S.det.key!==h)S.det={key:h,kind,id};
+  if(kind==='coin'){
+    get(`${CG}/coins/${encodeURIComponent(id)}?localization=false&tickers=false&community_data=false&developer_data=false&sparkline=true`).then(d=>{
+      setDet(k,{info:d,errInfo:null});
+      if(!d.description?.en&&!S.det.about)wiki(d.name+' cryptocurrency').then(w=>setDet(k,{about:w}),()=>{});
+      if(S.key)cryptoNews(d.name,d.symbol).then(n=>setDet(k,{news:n,newsAt:new Date(),errNews:null}),e=>setDet(k,{errNews:e.message}));
+    },e=>setDet(k,{errInfo:e.message}));
+    if(!S.det.chart)get(`${CG}/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=90`).then(d=>setDet(k,{chart:(d.prices||[]).map(p=>p[1])}),()=>{});
+  }else if(kind==='stock'){
+    const t=id.toUpperCase();
+    if(!S.key){render();return}
+    if(!S.stocks[t]||force)fh(`/quote?symbol=${encodeURIComponent(t)}`).then(q=>{S.stocks[t]=q&&q.t?q:{missing:true};render()},()=>{});
+    if(!S.meta[t])loadMeta(t);
+    const to=new Date(),from=new Date(Date.now()-7*864e5);
+    fh(`/company-news?symbol=${encodeURIComponent(t)}&from=${ymd(from)}&to=${ymd(to)}`).then(n=>setDet(k,{news:{items:(n||[]).slice(0,12),match:true},newsAt:new Date(),errNews:null}),e=>setDet(k,{errNews:e.message}));
+    if(!S.det.about||S.det.about.failed){
+      const go=name=>wiki(name.replace(/\b(inc|corp|corporation|co|ltd|plc|holdings?|class [a-z])\b\.?/gi,'').replace(/[,.]+\s*$/,'').trim()+' company').then(w=>setDet(k,{about:w||{none:true}}),()=>setDet(k,{about:{none:true,failed:true}}));
+      const nm=S.meta[t]?.profile?.name;
+      if(nm)go(nm);else fh(`/stock/profile2?symbol=${encodeURIComponent(t)}`).then(p=>go(p?.name||t),()=>go(t));
+    }
+  }else{
+    const [chain,addr]=[rest[0],rest.slice(1).join(':')];
+    const p=(S.dex||[]).find(x=>x.chainId===chain&&x.baseToken?.address===addr);
+    if(p&&!force)setDet(k,{pair:p});
+    else get(`${DS}/tokens/v1/${encodeURIComponent(chain)}/${encodeURIComponent(addr)}`).then(ps=>{const b=(ps||[]).sort((a,c)=>(c.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];setDet(k,{pair:b?{...b,blurb:p?.blurb}:null,errInfo:b?null:'Token not found'})},e=>setDet(k,{errInfo:e.message}));
+  }
+}
+
+// ---------- shared pieces ----------
 const allCoins=()=>{const m=new Map();[...(S.coins||[]),...(S.memes||[]),...S.extra].forEach(c=>m.set(c.id,c));return [...m.values()]};
 const errLine=k=>S.err[k]?`<p class="err">Couldn't load this: ${esc(S.err[k])}</p>`:'';
 const skel=n=>`<div class="heat">${'<div class="skel"></div>'.repeat(n)}</div>`;
 const starBtn=c=>{const on=S.stars.includes(c.id);return `<button class="star" type="button" data-star="${esc(c.id)}" aria-pressed="${on}" aria-label="${on?'Remove':'Add'} ${esc(c.name)} ${on?'from':'to'} watchlist">${on?'★':'☆'}</button>`};
-const miniRow=(c,v)=>`<div class="row">${img(c.image)}<div class="n">${esc(c.name)}<small>${esc(c.symbol)}</small></div><span>${usd(c.current_price)}</span>${pct(v)}</div>`;
+const legend=()=>`<div class="legend">${RISK.map((_,i)=>riskTag(i)).join('')}</div>`;
+function picks(){
+  const out=[];
+  allCoins().forEach(c=>{if(isStable(c))return;const a=coinA(c);out.push({go:'coin:'+c.id,kind:a.meme?'Meme':'Crypto',name:c.name,sym:c.symbol,img:c.image,price:c.current_price,ch:a.h24,a})});
+  S.tickers.forEach(t=>{const a=stockA(t);if(a)out.push({go:'stock:'+t,kind:'Stock',name:S.meta[t]?.profile?.name||t,sym:t,img:S.meta[t]?.profile?.logo,price:S.stocks[t].c,ch:S.stocks[t].dp,a})});
+  (S.dex||[]).forEach(p=>out.push({go:`dex:${p.chainId}:${p.baseToken?.address}`,kind:'DEX',name:p.baseToken?.name,sym:p.baseToken?.symbol,img:p.info?.imageUrl,price:p.priceUsd,ch:p.priceChange?.h24,a:dexA(p)}));
+  return out;
+}
+const pickRow=p=>`<a class="row" href="#${esc(p.go)}"><span class="dot" style="background:${RC[p.a.risk]}" title="${RISK[p.a.risk]} risk"></span><div class="n">${esc(p.name)}<small class="s">${esc(p.sym)}</small></div><span>${sigTag(p.a.score)}</span>${pct(p.ch)}</a>`;
 
+// ---------- views ----------
 function overview(){
   const cs=S.coins;
   if(!cs)return errLine('coins')||skel(24);
-  const stable=c=>Math.abs((num(c.current_price)??0)-1)<.03&&Math.abs(num(c.price_change_percentage_24h)??0)<1;
-  const top=cs.filter(c=>!stable(c)).slice(0,40),movers=cs.filter(c=>num(c.price_change_percentage_24h)!=null).slice(0,250);
+  const top=cs.filter(c=>!isStable(c)).slice(0,40),movers=cs.filter(c=>num(c.price_change_percentage_24h)!=null);
   const by=[...movers].sort((a,b)=>b.price_change_percentage_24h-a.price_change_percentage_24h);
   const mt=cs.reduce((s,c)=>s+(num(c.market_cap)||0),0),up=movers.filter(c=>c.price_change_percentage_24h>0).length;
-  const memesHot=(S.memes||[]).filter(c=>num(c.price_change_percentage_24h)!=null).sort((a,b)=>b.price_change_percentage_24h-a.price_change_percentage_24h).slice(0,6);
+  const pk=picks().sort((a,b)=>b.a.score-a.a.score);
+  const safe=pk.filter(p=>p.a.risk<=1).slice(0,6),bold=pk.filter(p=>p.a.risk>=2&&p.a.risk<=3).slice(0,6);
+  const mini=(c,v)=>`<a class="row" href="#coin:${esc(c.id)}">${img(c.image)}<div class="n">${esc(c.name)}<small class="s">${esc(c.symbol)}</small></div><span>${usd(c.current_price)}</span>${pct(v)}</a>`;
   return `${errLine('coins')}
   <h2>${up} of ${movers.length} top coins are up today</h2>
-  <p class="note">Top 250 coins hold ${big(mt)} in market cap. The 40 biggest non-stablecoins, coloured by 24h change: tap a tile to star it.</p>
-  <div class="heat">${top.map((c,i)=>`<button class="tile${i<2?' big':''}" type="button" data-star="${esc(c.id)}" style="background:${heat(c.price_change_percentage_24h)}" aria-label="${esc(c.name)} ${(num(c.price_change_percentage_24h)??0).toFixed(2)}%"><b>${esc(String(c.symbol).toUpperCase())}${S.stars.includes(c.id)?' ★':''}</b><span>${usd(c.current_price)}<br>${num(c.price_change_percentage_24h)==null?'–':(c.price_change_percentage_24h>=0?'+':'')+c.price_change_percentage_24h.toFixed(2)+'%'}</span></button>`).join('')}</div>
+  <p class="note">Top 250 coins hold ${big(mt)} in market cap. Below are the 40 biggest non-stablecoins, shaded by 24h change. The dot shows risk. Tap one for details.</p>
+  <div class="heat">${top.map((c,i)=>{const a=coinA(c);return `<a class="tile${i<2?' big':''}" href="#coin:${esc(c.id)}" style="background:${tint(c.price_change_percentage_24h)}"><b><span class="dot" style="background:${RC[a.risk]}"></span>${sym(c.symbol)}</b><span>${usd(c.current_price)}<br>${pct(c.price_change_percentage_24h)}</span></a>`}).join('')}</div>
   <div class="cols" style="margin-top:24px">
-    <div class="card"><h3>Biggest gainers, 24h</h3>${by.slice(0,8).map(c=>miniRow(c,c.price_change_percentage_24h)).join('')}</div>
-    <div class="card"><h3>Biggest losers, 24h</h3>${by.slice(-8).reverse().map(c=>miniRow(c,c.price_change_percentage_24h)).join('')}</div>
-    <div class="card"><h3>Trending searches</h3>${errLine('trend')}${(S.trend||[]).slice(0,8).map(t=>`<div class="row">${img(t.thumb)}<div class="n">${esc(t.name)}<small>${esc(t.symbol)}</small></div><span>${usd(t.data?.price)}</span>${pct(t.data?.price_change_percentage_24h?.usd)}</div>`).join('')||'<p class="empty">Loading…</p>'}</div>
-    <div class="card"><h3>Hottest meme coins, 24h</h3>${errLine('memes')}${memesHot.map(c=>miniRow(c,c.price_change_percentage_24h)).join('')||'<p class="empty">Loading…</p>'}</div>
-  </div>`;
+    <div class="card"><h3>Strongest signals, lower risk</h3>${safe.map(pickRow).join('')||'<p class="empty">Loading…</p>'}</div>
+    <div class="card"><h3>Strongest signals, higher risk</h3>${bold.map(pickRow).join('')||'<p class="empty">Loading…</p>'}</div>
+    <div class="card"><h3>Biggest gainers, 24h</h3>${by.slice(0,6).map(c=>mini(c,c.price_change_percentage_24h)).join('')}</div>
+    <div class="card"><h3>Biggest losers, 24h</h3>${by.slice(-6).reverse().map(c=>mini(c,c.price_change_percentage_24h)).join('')}</div>
+    <div class="card"><h3>Trending searches</h3>${errLine('trend')}${(S.trend||[]).slice(0,6).map(t=>`<a class="row" href="#coin:${esc(t.id)}">${img(t.thumb)}<div class="n">${esc(t.name)}<small class="s">${esc(t.symbol)}</small></div><span>${usd(t.data?.price)}</span>${pct(t.data?.price_change_percentage_24h?.usd)}</a>`).join('')||'<p class="empty">Loading…</p>'}</div>
+  </div>
+  <p class="note" style="margin-top:16px"><a href="#picks">See all picks ranked by signal →</a></p>`;
+}
+
+function picksView(){
+  if(!S.coins&&!S.dex)return errLine('coins')||skel(8);
+  let rows=picks();
+  if(S.pr!=='all')rows=rows.filter(p=>p.a.risk===+S.pr);
+  if(S.pk!=='all')rows=rows.filter(p=>p.kind===S.pk);
+  rows.sort((a,b)=>b.a.score-a.a.score);
+  const kinds=['all','Stock','Crypto','Meme','DEX'];
+  return `<h2>Every option, ranked by signal</h2>
+  <p class="note">The signal (0–100) is worked out from the numbers on each item's page: recent price trend, momentum and, for stocks, analyst ratings, valuation and the 52-week range. The colour is the risk level. Tap anything to see exactly why it scored that way.${S.key?'':' Add your Finnhub key in Stocks to include stocks.'}</p>
+  <div class="tools"><div class="chips" role="group" aria-label="Risk">${['all',0,1,2,3,4].map(r=>`<button type="button" class="chipbtn" data-pr="${r}" aria-pressed="${String(S.pr)===String(r)}">${r==='all'?'All risk levels':`<span class="dot" style="background:${RC[r]}"></span>${RISK[r]}`}</button>`).join('')}</div></div>
+  <div class="tools" style="margin-top:0"><div class="chips" role="group" aria-label="Type">${kinds.map(k=>`<button type="button" class="chipbtn" data-pk="${k}" aria-pressed="${S.pk===k}">${k==='all'?'All types':k==='DEX'?'DEX tokens':k+(k==='Meme'?' coins':k==='Stock'?'s':'')}</button>`).join('')}</div></div>
+  ${rows.length?`<div class="scroll"><table><thead><tr><th class="l">#</th><th class="l">Name</th><th class="l">Type</th><th class="l">Risk</th><th class="l">Signal</th><th>Score</th><th>Price</th><th>24h</th></tr></thead><tbody>
+  ${rows.slice(0,200).map((p,i)=>`<tr data-go="${esc(p.go)}"><td class="l">${i+1}</td><td class="l"><a class="coin" href="#${esc(p.go)}" style="color:inherit;text-decoration:none">${img(p.img)}${esc(p.name)}<small class="s">${esc(p.sym)}</small></a></td><td class="l"><span class="chip">${esc(p.kind)}</span></td><td class="l">${riskTag(p.a.risk)}</td><td class="l">${sigTag(p.a.score)}</td><td>${p.a.score}</td><td>${usd(p.price)}</td><td>${pct(p.ch)}</td></tr>`).join('')}
+  </tbody></table></div>`:'<p class="empty">Nothing matches these filters.</p>'}`;
 }
 
 function coinTable(list,errKey,{tools=true}={}){
   if(!list)return errLine(errKey)||skel(8);
   const q=S.q.trim().toLowerCase();
   let rows=q?list.filter(c=>(c.name+' '+c.symbol).toLowerCase().includes(q)):[...list];
-  const key={mcap:'market_cap',h24:'price_change_percentage_24h_in_currency',d7:'price_change_percentage_7d_in_currency',h1:'price_change_percentage_1h_in_currency',vol:'total_volume'}[S.sort];
-  rows.sort((a,b)=>(num(b[key])??-Infinity)-(num(a[key])??-Infinity));
+  const sortF={mcap:c=>num(c.market_cap),h24:c=>num(c.price_change_percentage_24h_in_currency),d7:c=>num(c.price_change_percentage_7d_in_currency),h1:c=>num(c.price_change_percentage_1h_in_currency),vol:c=>num(c.total_volume),sig:c=>coinA(c).score,risk:c=>-coinA(c).risk}[S.sort];
+  rows.sort((a,b)=>(sortF(b)??-Infinity)-(sortF(a)??-Infinity));
   return `${errLine(errKey)}${tools?`<div class="tools"><input id="q" type="search" placeholder="Search by name or symbol" value="${esc(S.q)}" aria-label="Search coins">
-    <select id="sort" aria-label="Sort by">${[['mcap','Market cap'],['h24','24h change'],['d7','7d change'],['h1','1h change'],['vol','24h volume']].map(([v,l])=>`<option value="${v}"${S.sort===v?' selected':''}>${l}</option>`).join('')}</select></div>`:''}
-  ${rows.length?`<div class="scroll"><table><thead><tr><th></th><th>#</th><th>Coin</th><th>Price</th><th>1h</th><th>24h</th><th>7d</th><th>Market cap</th><th>Volume 24h</th><th>Last 7 days</th></tr></thead><tbody>
-  ${rows.map(c=>`<tr><td>${starBtn(c)}</td><td>${esc(c.market_cap_rank??'–')}</td><td><span class="coin">${img(c.image)}${esc(c.name)}<small>${esc(c.symbol)}</small></span></td><td>${usd(c.current_price)}</td><td>${pct(c.price_change_percentage_1h_in_currency)}</td><td>${pct(c.price_change_percentage_24h_in_currency??c.price_change_percentage_24h)}</td><td>${pct(c.price_change_percentage_7d_in_currency)}</td><td>${big(c.market_cap)}</td><td>${big(c.total_volume)}</td><td>${spark(c.sparkline_in_7d?.price)}</td></tr>`).join('')}
+    <select id="sort" aria-label="Sort by">${[['mcap','Market cap'],['sig','Signal'],['risk','Lowest risk'],['h24','24h change'],['d7','7d change'],['h1','1h change'],['vol','24h volume']].map(([v,l])=>`<option value="${v}"${S.sort===v?' selected':''}>${l}</option>`).join('')}</select></div>`:''}
+  ${rows.length?`<div class="scroll"><table><thead><tr><th class="l"></th><th class="l">#</th><th class="l">Coin</th><th class="l">Risk</th><th class="l">Signal</th><th>Price</th><th>1h</th><th>24h</th><th>7d</th><th>Market cap</th><th>Volume 24h</th></tr></thead><tbody>
+  ${rows.map(c=>{const a=coinA(c);return `<tr data-go="coin:${esc(c.id)}"><td class="l">${starBtn(c)}</td><td class="l">${esc(c.market_cap_rank??'–')}</td><td class="l"><a class="coin" href="#coin:${esc(c.id)}" style="color:inherit;text-decoration:none">${img(c.image)}${esc(c.name)}<small class="s">${esc(c.symbol)}</small></a></td><td class="l">${riskTag(a.risk)}</td><td class="l">${a.stable?'<span class="note">Stablecoin</span>':sigTag(a.score)}</td><td>${usd(c.current_price)}</td><td>${pct(c.price_change_percentage_1h_in_currency)}</td><td>${pct(c.price_change_percentage_24h_in_currency??c.price_change_percentage_24h)}</td><td>${pct(c.price_change_percentage_7d_in_currency)}</td><td>${big(c.market_cap)}</td><td>${big(c.total_volume)}</td></tr>`}).join('')}
   </tbody></table></div>`:'<p class="empty">No coins match.</p>'}`;
 }
 
@@ -199,67 +415,185 @@ function dexView(){
   return `<h2>Most boosted tokens on DexScreener</h2>
   <div class="warn">These are brand-new tokens that people pay to promote. Many are rug pulls or honeypots. Check liquidity, age and the contract before buying anything.</div>
   ${errLine('dex')}
-  ${!S.dex?skel(8):S.dex.length?`<div class="scroll"><table><thead><tr><th>Token</th><th>Chain</th><th></th><th>Price</th><th>1h</th><th>24h</th><th>Liquidity</th><th>Volume 24h</th><th>Market cap</th><th>Age</th></tr></thead><tbody>
-  ${S.dex.map(p=>`<tr><td><span class="coin">${img(p.info?.imageUrl)}${safeUrl(p.url)?`<a href="${safeUrl(p.url)}" target="_blank" rel="noopener">${esc(p.baseToken?.name)}</a>`:esc(p.baseToken?.name)}<small>${esc(p.baseToken?.symbol)}</small></span></td><td><span class="chip">${esc(p.chainId)}</span></td><td></td><td>${usd(p.priceUsd)}</td><td>${pct(p.priceChange?.h1)}</td><td>${pct(p.priceChange?.h24)}</td><td>${big(p.liquidity?.usd)}</td><td>${big(p.volume?.h24)}</td><td>${big(p.marketCap??p.fdv)}</td><td>${age(p.pairCreatedAt)}</td></tr>`).join('')}
+  ${!S.dex?skel(8):S.dex.length?`<div class="scroll"><table><thead><tr><th class="l">Token</th><th class="l">Chain</th><th class="l">Risk</th><th class="l">Signal</th><th>Price</th><th>1h</th><th>24h</th><th>Liquidity</th><th>Volume 24h</th><th>Age</th></tr></thead><tbody>
+  ${S.dex.map(p=>{const a=dexA(p),go=`dex:${p.chainId}:${p.baseToken?.address}`;return `<tr data-go="${esc(go)}"><td class="l"><a class="coin" href="#${esc(go)}" style="color:inherit;text-decoration:none">${img(p.info?.imageUrl)}${esc(p.baseToken?.name)}<small class="s">${esc(p.baseToken?.symbol)}</small></a></td><td class="l"><span class="chip">${esc(p.chainId)}</span></td><td class="l">${riskTag(a.risk)}</td><td class="l">${sigTag(a.score)}</td><td>${usd(p.priceUsd)}</td><td>${pct(p.priceChange?.h1)}</td><td>${pct(p.priceChange?.h24)}</td><td>${big(p.liquidity?.usd)}</td><td>${big(p.volume?.h24)}</td><td>${age(p.pairCreatedAt)}</td></tr>`}).join('')}
   </tbody></table></div>`:'<p class="empty">No boosted tokens right now.</p>'}`;
 }
 
-function stockTable(tickers){
-  if(!S.key)return `<div class="card" style="padding:16px 18px;max-width:640px"><h3>Connect a free stock data key</h3>
-    <p class="note">Stock prices come from Finnhub. Make a free account at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a>, copy your API key and paste it here. It's saved only in this browser.</p>
+const keyForm=()=>`<div class="card" style="padding:12px 18px;max-width:640px"><h3>Connect a free stock data key</h3>
+    <p class="note">Stock prices, company data and news come from Finnhub. Make a free account at <a href="https://finnhub.io/register" target="_blank" rel="noopener">finnhub.io/register</a>, copy your API key and paste it here. It's saved only in this browser.</p>
     <form id="keyform" class="tools"><input id="key" placeholder="Finnhub API key" autocomplete="off" aria-label="Finnhub API key"><button class="btn pri" type="submit">Save key</button></form></div>`;
-  return `${errLine('stocks')}<div class="scroll"><table><thead><tr><th></th><th>Symbol</th><th></th><th>Price</th><th>Change</th><th>%</th><th>Day low</th><th>Day high</th><th>Prev close</th></tr></thead><tbody>
-  ${tickers.map(t=>{const q=S.stocks[t];const rm=`<button class="star" type="button" data-rm="${esc(t)}" aria-label="Remove ${esc(t)}">×</button>`;
-    if(!q)return `<tr><td>${rm}</td><td><b>${esc(t)}</b></td><td></td><td colspan="6" style="text-align:left" class="note">Loading…</td></tr>`;
-    if(q.missing||q.error)return `<tr><td>${rm}</td><td><b>${esc(t)}</b></td><td></td><td colspan="6" style="text-align:left" class="note">${q.error?esc(q.error):'No data for this symbol'}</td></tr>`;
-    return `<tr><td>${rm}</td><td><b>${esc(t)}</b></td><td></td><td>${usd(q.c)}</td><td class="${q.d>=0?'up':'dn'}">${q.d>=0?'+':''}${(num(q.d)??0).toFixed(2)}</td><td>${pct(q.dp)}</td><td>${usd(q.l)}</td><td>${usd(q.h)}</td><td>${usd(q.pc)}</td></tr>`}).join('')}
+function stockTable(tickers){
+  if(!S.key)return keyForm();
+  return `${errLine('stocks')}<div class="scroll"><table><thead><tr><th class="l"></th><th class="l">Company</th><th class="l">Risk</th><th class="l">Signal</th><th>Price</th><th>Today</th><th>Day range</th><th>Market cap</th></tr></thead><tbody>
+  ${tickers.map(t=>{const q=S.stocks[t],p=S.meta[t]?.profile||{},rm=`<button class="star" type="button" data-rm="${esc(t)}" aria-label="Remove ${esc(t)}">×</button>`;
+    const name=`<a class="coin" href="#stock:${esc(t)}" style="color:inherit;text-decoration:none">${img(p.logo)}<b>${esc(t)}</b><small class="s" style="text-transform:none">${esc(p.name||'')}</small></a>`;
+    if(!q)return `<tr><td class="l">${rm}</td><td class="l">${name}</td><td class="l note" colspan="6">Loading…</td></tr>`;
+    if(q.missing||q.error)return `<tr><td class="l">${rm}</td><td class="l">${name}</td><td class="l note" colspan="6">${q.error?esc(q.error):'No data for this symbol'}</td></tr>`;
+    const a=stockA(t);
+    return `<tr data-go="stock:${esc(t)}"><td class="l">${rm}</td><td class="l">${name}</td><td class="l">${riskTag(a.risk)}</td><td class="l">${sigTag(a.score)}</td><td>${usd(q.c)}</td><td>${pct(q.dp)}</td><td>${usd(q.l)} – ${usd(q.h)}</td><td>${big(a.mc||null)}</td></tr>`}).join('')}
   </tbody></table></div>`;
 }
 function stocksView(){
   const moves=S.tickers.map(t=>[t,S.stocks[t]]).filter(([,q])=>q&&num(q.dp)!=null).sort((a,b)=>b[1].dp-a[1].dp);
-  return `<h2>${moves.length?`${esc(moves[0][0])} leads your stocks today at ${moves[0][1].dp>=0?'+':''}${moves[0][1].dp.toFixed(2)}%`:'Stocks'}</h2>
+  return `<h2>${moves.length?`${esc(moves[0][0])} leads your stocks today at ${sgn(moves[0][1].dp)}`:'Stocks'}</h2>
   ${S.key?`<form id="addform" class="tools"><input id="ticker" placeholder="Add a ticker, e.g. NFLX" autocomplete="off" aria-label="Add ticker" style="text-transform:uppercase"><button class="btn pri" type="submit">Add</button><button class="btn" type="button" id="clearkey">Change API key</button></form>`:''}
   ${stockTable(S.tickers)}
-  <p class="note">US stocks, real-time during market hours on Finnhub's free plan (60 requests a minute, so keep the list under about 40).</p>`;
+  <p class="note">US stocks, real-time during market hours. Tap a company for its background, news and a breakdown of its signal. Finnhub's free plan allows 60 requests a minute, so keep the list under about 25.</p>`;
 }
 
 function watchView(){
   const coins=allCoins().filter(c=>S.stars.includes(c.id));
   return `<h2>Your watchlist</h2>
-  <p class="note">Star any coin in Overview, Crypto or Meme coins to add it here. Your list is saved in this browser.</p>
+  <p class="note">Star any coin to add it here. Your list is saved in this browser.</p>
   ${S.stars.length?coinTable(coins.length?coins:(S.coins?[]:null),'extra',{tools:false}):'<p class="empty">No coins starred yet.</p>'}
   <h2>Stocks</h2>${stockTable(S.tickers)}`;
 }
 
-const tab=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:'overview'};
-function render(){
-  const t=tab(),f=document.activeElement?.id,sel=f==='q'?[$('#q').selectionStart,$('#q').selectionEnd]:null;
-  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  main.innerHTML=t==='overview'?overview():t==='crypto'?`<h2>Top 250 cryptocurrencies</h2>${coinTable(S.coins,'coins')}`:t==='memes'?`<h2>Top 100 meme coins by market cap</h2>${coinTable(S.memes,'memes')}`:t==='dex'?dexView():t==='stocks'?stocksView():watchView();
-  if(f&&$('#'+f)){$('#'+f).focus();if(sel)$('#q').setSelectionRange(...sel)}
-  $('#upd').textContent=S.loading?'Updating…':S.updated?'Updated '+S.updated.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Loading…';
+// ---------- detail view ----------
+function lineChart(pts){
+  if(!pts||pts.length<2)return '<div class="skel" style="height:200px"></div>';
+  const step=Math.max(1,Math.floor(pts.length/240)),p=pts.filter((_,i)=>i%step===0||i===pts.length-1),W=600,H=200,mn=Math.min(...p),mx=Math.max(...p),r=mx-mn||1;
+  const xy=p.map((v,i)=>[(i/(p.length-1)*W).toFixed(1),(H-10-(v-mn)/r*(H-24)).toFixed(1)]),col=p[p.length-1]>=p[0]?'#7cc6a4':'#e88b7f';
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Price over 90 days, from ${usd(p[0])} to ${usd(p[p.length-1])}"><path d="M0,${H} L${xy.map(a=>a.join(',')).join(' L')} L${W},${H}Z" fill="${col}" opacity=".12"/><polyline fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" points="${xy.map(a=>a.join(',')).join(' ')}"/></svg>
+  <p class="note">90 days · low ${usd(mn)} · high ${usd(mx)}</p>`;
+}
+const stat=(k,v)=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+function verdict(a){
+  const [lvl,txt]=difficulty(a);
+  return `<div class="verdict">
+    <div class="vbox" style="border-color:${RC[a.risk]}"><div class="k">Risk</div><div class="v" style="color:${RC[a.risk]}">${RISK[a.risk]}</div></div>
+    <div class="vbox"><div class="k">Signal right now</div><div class="v" style="color:${a.stable?'var(--ink)':sigColor(a.score)}">${a.stable?'Not applicable':`${signal(a.score)} · ${a.score}/100`}</div></div>
+    <div class="vbox"><div class="k">How hard to profit</div><div class="v">${lvl}</div></div>
+  </div>
+  <div class="why"><h3>What this is based on</h3><p class="note" style="margin-top:0">${esc(txt)}</p><ul>${a.why.map(([c,t])=>`<li class="${c==='n'?'o':c}">${t}</li>`).join('')}</ul>
+  <p class="note">Worked out only from the numbers on this page. It describes the current picture, not a prediction.</p></div>`;
+}
+function newsBlock(d,label){
+  if(!S.key)return `<p class="note">Add your free Finnhub key on the Stocks tab to see live news here.</p>`;
+  if(d.errNews)return `<p class="err">Couldn't load news: ${esc(d.errNews)}</p>`;
+  if(!d.news)return '<p class="empty">Loading news…</p>';
+  const it=d.news.items.filter(n=>safeUrl(n.url));
+  return `${d.news.match?'':`<p class="note">No recent headlines mention ${esc(label)} directly. Here's the latest from the crypto market:</p>`}
+  ${it.length?`<ul class="news">${it.slice(0,10).map(n=>`<li><div class="note">${esc(n.source)} · ${n.datetime?ago(n.datetime*1000):''}</div><a href="${safeUrl(n.url)}" target="_blank" rel="noopener">${esc(n.headline)}</a>${n.summary?`<p>${esc(String(n.summary).slice(0,220))}${String(n.summary).length>220?'…':''}</p>`:''}</li>`).join('')}</ul>`:'<p class="empty">No news in the last 7 days.</p>'}
+  ${d.newsAt?`<p class="note">News updated ${d.newsAt.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</p>`:''}`;
+}
+function aboutBlock(paras,src){
+  if(!paras.length)return '<p class="empty">No background available.</p>';
+  const first=paras.slice(0,3),rest=paras.slice(3);
+  return `<div class="about">${first.map(p=>`<p>${esc(p)}</p>`).join('')}${rest.length?`<details><summary style="cursor:pointer;color:var(--acc);min-height:44px">Read more</summary>${rest.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`:''}${src||''}</div>`;
+}
+function detailView(){
+  const d=S.det;if(!d)return '';
+  const back=`<a class="back" href="#${lastTab}">← Back</a>`;
+  if(d.kind==='coin'){
+    const info=d.info,md=info?.market_data,list=allCoins().find(c=>c.id===d.id);
+    if(!info&&!list)return back+(d.errInfo?`<p class="err">Couldn't load this coin: ${esc(d.errInfo)}</p>`:skel(4));
+    const c=list||{id:d.id,name:info.name,symbol:info.symbol,image:info.image?.large,current_price:md?.current_price?.usd,market_cap:md?.market_cap?.usd,total_volume:md?.total_volume?.usd,price_change_percentage_24h:md?.price_change_percentage_24h,price_change_percentage_7d_in_currency:md?.price_change_percentage_7d,sparkline_in_7d:{price:md?.sparkline_7d?.price}};
+    const a=coinA(c),desc=plain(info?.description?.en).split(/\r?\n\s*\r?\n|\r\n/).map(s=>s.trim()).filter(Boolean);
+    const paras=desc.length?desc:(d.about?.text?d.about.text.split(/\n+/).filter(Boolean):[]);
+    const athP=num(md?.ath_change_percentage?.usd),need=athP!=null&&athP<0?(100/(100+athP)-1)*100:null;
+    const extra=[];
+    if(athP!=null)extra.push(['n',`${athP<0?`${Math.abs(athP).toFixed(0)}% below`:'At or near'} its all-time high of ${usd(md.ath.usd)}${md.ath_date?.usd?` (${new Date(md.ath_date.usd).toLocaleDateString([], {year:'numeric',month:'short'})})`:''}${need?`, so it would need +${need.toFixed(0)}% to get back there`:''}.`]);
+    const p30=num(md?.price_change_percentage_30d),p1y=num(md?.price_change_percentage_1y);
+    if(p30!=null)extra.push([p30>=0?'g':'b',`${sgn(p30)} over 30 days${p1y!=null?`, ${sgn(p1y)} over the past year`:''}.`]);
+    const a2={...a,why:[...a.why,...extra]};
+    const home=(info?.links?.homepage||[]).find(u=>safeUrl(u));
+    return `${back}
+    <div class="dhead">${img(c.image||info?.image?.large).replace('<img','<img style="width:48px;height:48px"')}<h2>${esc(c.name)}</h2><span class="chip">${sym(c.symbol)}</span>${a.meme?'<span class="chip">Meme coin</span>':''}${starBtn(c)}</div>
+    <div class="price">${usd(c.current_price)}</div>
+    <div class="chg"><span>24h ${pct(md?.price_change_percentage_24h??c.price_change_percentage_24h)}</span><span>7d ${pct(md?.price_change_percentage_7d??c.price_change_percentage_7d_in_currency)}</span><span>30d ${pct(md?.price_change_percentage_30d)}</span><span>1y ${pct(md?.price_change_percentage_1y)}</span></div>
+    ${verdict(a2)}
+    <div class="grid2">
+      <section><h2>Price, last 90 days</h2>${lineChart(d.chart)}
+        <div class="stats">${stat('Market cap',big(c.market_cap))}${stat('Rank','#'+esc(info?.market_cap_rank??c.market_cap_rank??'–'))}${stat('Volume 24h',big(c.total_volume))}${stat('All-time high',usd(md?.ath?.usd))}${stat('Circulating supply',cnt(md?.circulating_supply))}${stat('Max supply',md?.max_supply?cnt(md.max_supply):'No cap')}${info?.genesis_date?stat('Launched',esc(info.genesis_date)):''}${info?.hashing_algorithm?stat('Algorithm',esc(info.hashing_algorithm)):''}</div>
+      </section>
+      <section><h2>What's happening</h2>${newsBlock(d,c.name)}</section>
+    </div>
+    <h2>About ${esc(c.name)}</h2>
+    ${(info?.categories||[]).filter(Boolean).length?`<p>${info.categories.filter(Boolean).slice(0,6).map(x=>`<span class="chip">${esc(x)}</span>`).join(' ')}</p>`:''}
+    ${!info?'<p class="empty">Loading…</p>':aboutBlock(paras,`${home?`<p class="note">Website: <a href="${safeUrl(home)}" target="_blank" rel="noopener">${esc(home)}</a></p>`:''}${!desc.length&&d.about?.url?`<p class="note">From Wikipedia: <a href="${safeUrl(d.about.url)}" target="_blank" rel="noopener">${esc(d.about.title)}</a></p>`:''}`)}`;
+  }
+  if(d.kind==='stock'){
+    const t=d.id.toUpperCase(),q=S.stocks[t],m=S.meta[t]||{},p=m.profile||{},x=m.metric||{};
+    if(!S.key)return back+`<h2>${esc(t)}</h2>`+keyForm();
+    if(!q)return back+skel(4);
+    if(q.missing||q.error)return back+`<h2>${esc(t)}</h2><p class="err">${q.error?esc(q.error):'No data for this symbol.'}</p>`;
+    const a=stockA(t),about=d.about&&!d.about.none?d.about:null;
+    return `${back}
+    <div class="dhead">${img(p.logo).replace('<img','<img style="width:48px;height:48px"')}<h2>${esc(p.name||t)}</h2><span class="chip">${esc(t)}</span>${p.exchange?`<span class="chip">${esc(p.exchange)}</span>`:''}</div>
+    <div class="price">${usd(q.c)}</div>
+    <div class="chg"><span>Today ${pct(q.dp)} (${num(q.d)!=null?(q.d>=0?'+':'')+usd(Math.abs(q.d)).replace('$',q.d<0?'-$':'$'):'–'})</span><span>1 year ${pct(x['52WeekPriceReturnDaily'])}</span></div>
+    ${verdict(a)}
+    <div class="grid2">
+      <section><h2>Where the price sits</h2>
+        ${a.hi&&a.lo?`<div class="range"><i style="left:${(a.pos*100).toFixed(1)}%"></i></div><div class="chg" style="justify-content:space-between"><span>52-week low ${usd(a.lo)}</span><span>high ${usd(a.hi)}</span></div>`:'<p class="note">52-week range loading…</p>'}
+        <div class="stats" style="margin-top:16px">${stat('Market cap',big(a.mc||null))}${stat('P/E',a.pe!=null?a.pe.toFixed(1):'–')}${stat('Beta',a.beta!=null?a.beta.toFixed(2):'–')}${stat('Day range',`${usd(q.l)} – ${usd(q.h)}`)}${stat('Open',usd(q.o))}${stat('Prev close',usd(q.pc))}${p.finnhubIndustry?stat('Industry',esc(p.finnhubIndustry)):''}${p.ipo?stat('Listed since',esc(p.ipo)):''}${p.country?stat('Country',esc(p.country)):''}</div>
+        ${a.r?`<h3 style="margin-top:20px">Analyst ratings</h3>${(()=>{const r=a.r,parts=[['Strong buy',r.strongBuy,'var(--up)'],['Buy',r.buy,'color-mix(in srgb,var(--up) 60%,var(--line))'],['Hold',r.hold,'var(--r2)'],['Sell',r.sell,'color-mix(in srgb,var(--dn) 60%,var(--line))'],['Strong sell',r.strongSell,'var(--dn)']],n=parts.reduce((s,x)=>s+x[1],0)||1;
+          return parts.map(([l,v,c])=>`<div style="display:grid;grid-template-columns:90px minmax(0,1fr) 32px;gap:10px;align-items:center;font-size:14px;margin:4px 0"><span>${l}</span><span style="height:10px;border-radius:5px;background:var(--line)"><i style="display:block;height:100%;width:${v/n*100}%;background:${c};border-radius:5px"></i></span><span style="text-align:right">${v}</span></div>`).join('')+`<p class="note">${esc(r.period||'')}</p>`})()}`:''}
+      </section>
+      <section><h2>What's happening</h2>${newsBlock(d,t)}</section>
+    </div>
+    <h2>About ${esc(p.name||t)}</h2>
+    ${!d.about?'<p class="empty">Loading…</p>':about?aboutBlock(about.text.split(/\n+/).map(s=>s.trim()).filter(Boolean),`<p class="note">From Wikipedia: <a href="${safeUrl(about.url)}" target="_blank" rel="noopener">${esc(about.title)}</a>${safeUrl(p.weburl)?` · Website: <a href="${safeUrl(p.weburl)}" target="_blank" rel="noopener">${esc(p.weburl)}</a>`:''}</p>`):`<p class="empty">${d.about.failed?'Couldn\'t load the company background right now. It will try again in a few minutes.':'No background found for this company.'}</p>`}`;
+  }
+  // dex
+  const p=d.pair;
+  if(!p)return back+(d.errInfo?`<p class="err">${esc(d.errInfo)}</p>`:skel(4));
+  const a=dexA(p),tx=p.txns||{};
+  const links=[...(p.info?.websites||[]).map(w=>[w.label||'Website',w.url]),...(p.info?.socials||[]).map(s=>[s.type,s.url])].filter(([,u])=>safeUrl(u));
+  return `${back}
+  <div class="dhead">${img(p.info?.imageUrl).replace('<img','<img style="width:48px;height:48px"')}<h2>${esc(p.baseToken?.name)}</h2><span class="chip">${sym(p.baseToken?.symbol)}</span><span class="chip">${esc(p.chainId)}</span></div>
+  <div class="price">${usd(p.priceUsd)}</div>
+  <div class="chg"><span>5m ${pct(p.priceChange?.m5)}</span><span>1h ${pct(p.priceChange?.h1)}</span><span>6h ${pct(p.priceChange?.h6)}</span><span>24h ${pct(p.priceChange?.h24)}</span></div>
+  <div class="warn">Brand-new, promoted token. There is no company behind most of these and no news coverage. Many are built to be dumped on buyers.</div>
+  ${verdict(a)}
+  <div class="grid2">
+    <section><h2>Trading activity</h2><div class="stats">${stat('Liquidity',big(p.liquidity?.usd))}${stat('Market cap',big(p.marketCap??p.fdv))}${stat('Volume 24h',big(p.volume?.h24))}${stat('Age',age(p.pairCreatedAt))}${stat('Buys / sells 24h',`${cnt(tx.h24?.buys)} / ${cnt(tx.h24?.sells)}`)}${stat('Buys / sells 1h',`${cnt(tx.h1?.buys)} / ${cnt(tx.h1?.sells)}`)}${stat('Exchange',esc(p.dexId||'–'))}</div>
+    ${safeUrl(p.url)?`<p><a href="${safeUrl(p.url)}" target="_blank" rel="noopener">Open chart on DexScreener</a></p>`:''}</section>
+    <section><h2>About</h2>${p.blurb?`<div class="about"><p>${esc(p.blurb)}</p></div><p class="note">Written by the token's promoters, not checked by anyone.</p>`:'<p class="empty">The promoters gave no description.</p>'}
+    ${links.length?`<p>${links.map(([l,u])=>`<a href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join(' · ')}</p>`:''}</section>
+  </div>`;
 }
 
-// ---------- events ----------
+// ---------- render & routing ----------
+const route=()=>{const h=location.hash.slice(1);return /^(coin|stock|dex):/.test(h)?'detail':TABS.includes(h)?h:'overview'};
+function render(){
+  const t=route();if(t!=='detail')lastTab=t;
+  const f=document.activeElement?.id,sel=f==='q'?[$('#q').selectionStart,$('#q').selectionEnd]:null;
+  const navT=t==='detail'?(S.det?.kind==='stock'?'stocks':S.det?.kind==='dex'?'dex':''):t;
+  document.querySelectorAll('#tabs a').forEach(a=>a.getAttribute('href')==='#'+navT?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  const open=[...main.querySelectorAll('details[open]')].length>0;
+  main.innerHTML=t==='overview'?overview():t==='picks'?picksView():t==='crypto'?`<h2>Top 250 cryptocurrencies</h2>${legend()}${coinTable(S.coins,'coins')}`:t==='memes'?`<h2>Top 100 meme coins</h2><p class="note">Meme coins get one extra step of risk because their price runs on hype rather than use.</p>${coinTable(S.memes,'memes')}`:t==='dex'?dexView():t==='stocks'?stocksView():t==='watchlist'?watchView():detailView();
+  if(open)main.querySelectorAll('details').forEach(x=>x.open=true);
+  if(f&&$('#'+f)){$('#'+f).focus();if(sel)$('#q').setSelectionRange(...sel)}
+  $('#upd').textContent=S.loading?'Updating…':S.updated?'Updated '+S.updated.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'Loading…';
+}
+
 main.addEventListener('click',e=>{
   const s=e.target.closest('[data-star]');
-  if(s){const id=s.dataset.star;S.stars=S.stars.includes(id)?S.stars.filter(x=>x!==id):[...S.stars,id];store.set('stars',S.stars);render();if(!allCoins().some(c=>c.id===id))run('extra',loadExtra);return}
+  if(s){e.preventDefault();const id=s.dataset.star;S.stars=S.stars.includes(id)?S.stars.filter(x=>x!==id):[...S.stars,id];store.set('stars',S.stars);render();if(!allCoins().some(c=>c.id===id))run('extra',loadExtra);return}
   const r=e.target.closest('[data-rm]');
   if(r){S.tickers=S.tickers.filter(x=>x!==r.dataset.rm);store.set('tickers',S.tickers);render();return}
-  if(e.target.id==='clearkey'){S.key='';store.set('key','');S.stocks={};delete S.err.stocks;render()}
+  const pr=e.target.closest('[data-pr]');if(pr){S.pr=pr.dataset.pr;render();return}
+  const pk=e.target.closest('[data-pk]');if(pk){S.pk=pk.dataset.pk;render();return}
+  if(e.target.id==='clearkey'){S.key='';store.set('key','');S.stocks={};delete S.err.stocks;render();return}
+  const go=e.target.closest('tr[data-go]');
+  if(go&&!e.target.closest('a,button,input,select')){location.hash=go.dataset.go}
 });
 main.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;render()}});
 main.addEventListener('change',e=>{if(e.target.id==='sort'){S.sort=e.target.value;render()}});
 main.addEventListener('submit',e=>{
   e.preventDefault();
-  if(e.target.id==='keyform'){const k=$('#key').value.trim();if(!k)return;S.key=k;store.set('key',k);render();run('stocks',loadStocks)}
+  if(e.target.id==='keyform'){const k=$('#key').value.trim();if(!k)return;S.key=k;store.set('key',k);render();run('stocks',loadStocks);if(S.det)loadDetail(true)}
   if(e.target.id==='addform'){const t=$('#ticker').value.trim().toUpperCase().replace(/[^A-Z0-9.\-]/g,'');if(!t||S.tickers.includes(t))return;S.tickers=[...S.tickers,t];store.set('tickers',S.tickers);render();
-    get(`${FH}/quote?symbol=${encodeURIComponent(t)}&token=${encodeURIComponent(S.key)}`).then(q=>{S.stocks[t]=q&&q.t?q:{missing:true}},er=>{S.stocks[t]={error:er.message}}).then(render)}
+    fh(`/quote?symbol=${encodeURIComponent(t)}`).then(q=>{S.stocks[t]=q&&q.t?q:{missing:true}},er=>{S.stocks[t]={error:er.message}}).then(()=>{render();loadMeta()})}
 });
-addEventListener('hashchange',()=>{S.q='';render();scrollTo(0,0)});
-$('#refresh').addEventListener('click',refresh);
-render();refresh();
+addEventListener('hashchange',()=>{S.q='';loadDetail();render();scrollTo(0,0)});
+$('#refresh').addEventListener('click',()=>{refresh();if(S.det)loadDetail(true)});
+loadDetail();render();refresh();
 setInterval(()=>{if(!document.hidden)refresh()},90000);
+setInterval(()=>{if(!document.hidden&&S.det)loadDetail(true)},300000);
 }
 </script>
 </body>
