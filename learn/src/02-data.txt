@@ -1,0 +1,1953 @@
+# STAGE loops | Stage 4 · Loops
+goal: Repeat work with for, while and for...of loops, and use the accumulator pattern.
+
+Computers are brilliant at doing the same thing thousands of times without getting bored or making mistakes. Loops are how you tell them to.
+
+@link javascript.info: Loops, while and for | https://javascript.info/while-for
+@link MDN: Loops and iteration | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration
+@link Eloquent JavaScript, chapter 2 (loops section) | https://eloquentjavascript.net/02_program_structure.html
+@link Search YouTube: JavaScript for loop explained | https://www.youtube.com/results?search_query=javascript+for+loop+explained+beginners
+
+## LESSON why-loops | read | Why loops?
+Say you want to print the numbers 1 to 5. You could write:
+
+```js
+console.log(1);
+console.log(2);
+console.log(3);
+console.log(4);
+console.log(5);
+```
+
+Now try 1 to 1,000. A **loop** repeats a block of code for you:
+
+```js
+for (let i = 1; i <= 1000; i++) {
+  console.log(i);
+}
+```
+
+Every loop answers three questions:
+
+1. **Where do I start?**
+2. **When do I stop?**
+3. **How do I move forward each time?**
+
+If the answer to “when do I stop?” is never reached, you get an **infinite loop**: the program repeats forever. In this app, the runner stops your code after 5 seconds. In a real browser tab, the page freezes. It happens to everyone; just check your stop condition.
+
+Each repeat of a loop is called an **iteration**. The variable that tracks where you are (often `i`, for “index”) is the **loop counter**.
+
+## LESSON for-loops | code | The for loop
+The `for` loop puts all three parts on one line, separated by semicolons:
+
+```js
+for (let i = 1; i <= 3; i++) {
+  console.log("Lap", i);
+}
+// Lap 1
+// Lap 2
+// Lap 3
+```
+
+- `let i = 1`: **start**. Runs once, before the loop.
+- `i <= 3`: **condition**. Checked before every iteration; the loop stops as soon as it’s false.
+- `i++`: **step**. Runs after every iteration. `i++` means `i = i + 1`; `i--` counts down.
+
+**The accumulator pattern.** Many loop problems follow the same recipe: create a variable before the loop, update it inside, and use it after:
+
+```js
+let total = 0;                 // 1. start empty
+for (let i = 1; i <= 4; i++) {
+  total = total + i;           // 2. add to it each time
+}
+console.log(total);            // 3. use it: 10
+```
+
+Trace it by hand: `total` goes 0 → 1 → 3 → 6 → 10. **Tracing code on paper** like this is one of the best ways to understand it.
+@task
+1. Write `sumTo(n)`: the sum of all whole numbers from 1 to `n`. `sumTo(4)` is 1 + 2 + 3 + 4 = 10.
+2. Write `countdown(n)`: a string counting down, then `"liftoff"`. `countdown(3)` is `"3 2 1 liftoff"`.
+3. Write `factorial(n)`: 1 × 2 × … × n. `factorial(5)` is 120, and `factorial(0)` is 1.
+@starter
+function sumTo(n) {
+  let total = 0;
+  // loop from 1 to n here
+  return total;
+}
+
+function countdown(n) {
+
+}
+
+function factorial(n) {
+
+}
+
+console.log(sumTo(4));
+console.log(countdown(3));
+console.log(factorial(5));
+@solution
+function sumTo(n) {
+  let total = 0;
+  for (let i = 1; i <= n; i++) {
+    total += i;
+  }
+  return total;
+}
+
+function countdown(n) {
+  let text = "";
+  for (let i = n; i >= 1; i--) {
+    text += i + " ";
+  }
+  return text + "liftoff";
+}
+
+function factorial(n) {
+  let result = 1;
+  for (let i = 2; i <= n; i++) {
+    result *= i;
+  }
+  return result;
+}
+
+console.log(sumTo(4));
+console.log(countdown(3));
+console.log(factorial(5));
+@hint sumTo: `for (let i = 1; i <= n; i++) { total += i; }`
+@hint countdown: start an empty string, loop downwards with `i--`, add `i + " "` each time, and add `"liftoff"` at the end.
+@hint factorial: like sumTo, but start at 1 (not 0) and multiply: `result *= i`.
+@check sumTo(4) is 10 and sumTo(100) is 5050 :: sumTo(4) === 10 && sumTo(100) === 5050
+@check sumTo(0) is 0 :: sumTo(0) === 0
+@check countdown(3) is "3 2 1 liftoff" :: countdown(3) === "3 2 1 liftoff"
+@check countdown(1) is "1 liftoff" :: countdown(1) === "1 liftoff"
+@check factorial(5) is 120 and factorial(0) is 1 :: factorial(5) === 120 && factorial(0) === 1 && factorial(1) === 1
+
+## LESSON while-loops | code | The while loop
+A `while` loop repeats as long as its condition is true. Use it when you **don’t know in advance how many times** you need to loop:
+
+```js
+let balance = 100;
+let years = 0;
+while (balance < 200) {
+  balance = balance * 1.07;   // 7% interest per year
+  years++;
+}
+console.log(years);   // 11 years to double
+```
+
+The difference from `for`: you set things up before the loop and update them inside it yourself. **If nothing inside the loop ever makes the condition false, it runs forever.**
+
+There’s also `do...while`, which always runs at least once because it checks at the end. You’ll rarely need it.
+
+A useful trick for working with digits: `n % 10` gives the last digit of a number, and `Math.floor(n / 10)` removes it. `1234 % 10` is `4`; `Math.floor(1234 / 10)` is `123`.
+@task
+1. Write `yearsToDouble(rate)`: starting from 100, multiply by `(1 + rate / 100)` each year and return how many years it takes to reach **at least** 200. `yearsToDouble(7)` is 11.
+2. Write `countDigits(n)`: how many digits a positive whole number has, **using a while loop** (no converting to string). `countDigits(4096)` is 4. Treat `0` as having 1 digit.
+3. Write `sumDigits(n)`: the sum of a number’s digits. `sumDigits(4096)` is 4+0+9+6 = 19.
+@starter
+function yearsToDouble(rate) {
+  let amount = 100;
+  let years = 0;
+  // while ...
+  return years;
+}
+
+function countDigits(n) {
+
+}
+
+function sumDigits(n) {
+
+}
+
+console.log(yearsToDouble(7));
+console.log(countDigits(4096), sumDigits(4096));
+@solution
+function yearsToDouble(rate) {
+  let amount = 100;
+  let years = 0;
+  while (amount < 200) {
+    amount *= 1 + rate / 100;
+    years++;
+  }
+  return years;
+}
+
+function countDigits(n) {
+  if (n === 0) return 1;
+  let count = 0;
+  while (n > 0) {
+    n = Math.floor(n / 10);
+    count++;
+  }
+  return count;
+}
+
+function sumDigits(n) {
+  let sum = 0;
+  while (n > 0) {
+    sum += n % 10;
+    n = Math.floor(n / 10);
+  }
+  return sum;
+}
+
+console.log(yearsToDouble(7));
+console.log(countDigits(4096), sumDigits(4096));
+@hint yearsToDouble: `while (amount < 200) { amount *= 1 + rate / 100; years++; }`
+@hint countDigits: keep removing the last digit with `n = Math.floor(n / 10)` and count how many times you can do that before `n` reaches 0.
+@hint sumDigits: same loop, but add `n % 10` to a total before removing the digit.
+@check yearsToDouble(7) is 11 and yearsToDouble(100) is 1 :: yearsToDouble(7) === 11 && yearsToDouble(100) === 1
+@check countDigits works (4096 → 4, 7 → 1, 0 → 1) :: countDigits(4096) === 4 && countDigits(7) === 1 && countDigits(0) === 1 && countDigits(1000000) === 7
+@check countDigits uses a while loop, not strings :: /while/.test(String(countDigits)) && !/String|toString|length|\+\s*""|`/.test(String(countDigits))
+@check sumDigits(4096) is 19 :: sumDigits(4096) === 19 && sumDigits(5) === 5
+
+## LESSON break-continue | code | break and continue
+Two keywords control a loop from the inside:
+
+- `break` **exits the loop completely**, right now.
+- `continue` **skips the rest of this iteration** and moves on to the next one.
+
+```js
+// Find the first multiple of 7 above 50
+for (let i = 51; i < 100; i++) {
+  if (i % 7 === 0) {
+    console.log(i);   // 56
+    break;            // no need to keep looking
+  }
+}
+
+// Print only odd numbers
+for (let i = 1; i <= 6; i++) {
+  if (i % 2 === 0) continue;   // skip evens
+  console.log(i);              // 1, 3, 5
+}
+```
+
+Inside a function, `return` also stops a loop, because it leaves the whole function. That’s often the cleanest way to “stop when you find it”.
+@task
+1. Write `firstMultiple(n, start)`: the first number **greater than or equal to** `start` that divides evenly by `n`. `firstMultiple(7, 51)` is 56.
+2. Write `sumSkipping(limit, skip)`: the sum of numbers from 1 to `limit`, but skip every number divisible by `skip` (use `continue`). `sumSkipping(10, 3)` is 55 − (3+6+9) = 37.
+3. Write `isPrime(n)`: `true` if `n` is a prime number (bigger than 1 and only divisible by 1 and itself). Stop as soon as you find a divisor.
+@starter
+function firstMultiple(n, start) {
+
+}
+
+function sumSkipping(limit, skip) {
+
+}
+
+function isPrime(n) {
+
+}
+
+console.log(firstMultiple(7, 51), sumSkipping(10, 3), isPrime(13));
+@solution
+function firstMultiple(n, start) {
+  for (let i = start; ; i++) {
+    if (i % n === 0) return i;
+  }
+}
+
+function sumSkipping(limit, skip) {
+  let total = 0;
+  for (let i = 1; i <= limit; i++) {
+    if (i % skip === 0) continue;
+    total += i;
+  }
+  return total;
+}
+
+function isPrime(n) {
+  if (n < 2) return false;
+  for (let d = 2; d * d <= n; d++) {
+    if (n % d === 0) return false;
+  }
+  return true;
+}
+
+console.log(firstMultiple(7, 51), sumSkipping(10, 3), isPrime(13));
+@hint firstMultiple: loop upwards from `start`, and `return i` as soon as `i % n === 0`.
+@hint isPrime: numbers below 2 aren’t prime. Then try every divisor from 2 up to n − 1; if any divides evenly, return false. If the loop finishes, return true.
+@hint Bonus: you only need to test divisors up to the square root of n (`d * d <= n`), which is much faster for big numbers.
+@check firstMultiple(7, 51) is 56 and firstMultiple(5, 10) is 10 :: firstMultiple(7, 51) === 56 && firstMultiple(5, 10) === 10
+@check sumSkipping(10, 3) is 37 :: sumSkipping(10, 3) === 37 && sumSkipping(5, 100) === 15
+@check isPrime is right for 2, 3, 13, 97 :: [2, 3, 13, 97].every(isPrime)
+@check isPrime is false for 0, 1, 4, 9, 91 :: ![0, 1, 4, 9, 91].some(isPrime)
+
+## LESSON nested-loops | code | Loops inside loops
+You can put a loop inside another loop. The inner loop runs **completely** for **each** iteration of the outer loop, like the hands of a clock: the minute hand goes all the way round for every step of the hour hand.
+
+```js
+for (let row = 1; row <= 3; row++) {
+  let line = "";
+  for (let col = 1; col <= 3; col++) {
+    line += row * col + " ";
+  }
+  console.log(line);
+}
+// 1 2 3
+// 2 4 6
+// 3 6 9
+```
+
+This is how you work with grids: game boards, spreadsheets, images (rows and columns of pixels), seating plans.
+
+Be aware of cost: a loop of 1,000 inside a loop of 1,000 runs the inner code **a million times**. You’ll learn to reason about this in the algorithms stage.
+
+`"ab".repeat(3)` gives `"ababab"`, which is handy for drawing patterns. Lines in a single string are separated by the newline character `"\n"`.
+@task
+1. Write `triangle(n)` that returns a string of `n` lines, where line *k* has *k* stars, joined with `"\n"`. `triangle(3)` is `"*\n**\n***"`. Use nested loops (no `.repeat`).
+2. Write `countPairs(n)`: how many pairs `(a, b)` exist with `1 <= a < b <= n`? Use nested loops. `countPairs(4)` is 6.
+@starter
+function triangle(n) {
+  const lines = [];
+  // outer loop for each line, inner loop to build the stars
+
+  return lines.join("\n");
+}
+
+function countPairs(n) {
+
+}
+
+console.log(triangle(4));
+console.log(countPairs(4));
+@solution
+function triangle(n) {
+  const lines = [];
+  for (let row = 1; row <= n; row++) {
+    let line = "";
+    for (let k = 0; k < row; k++) {
+      line += "*";
+    }
+    lines.push(line);
+  }
+  return lines.join("\n");
+}
+
+function countPairs(n) {
+  let count = 0;
+  for (let a = 1; a <= n; a++) {
+    for (let b = a + 1; b <= n; b++) {
+      count++;
+    }
+  }
+  return count;
+}
+
+console.log(triangle(4));
+console.log(countPairs(4));
+@hint `lines` is an array (a list; you’ll study arrays next). `lines.push(line)` adds one finished line to it.
+@hint For each row, build `line` with an inner loop that runs `row` times, adding `"*"` each time.
+@hint countPairs: the inner loop starts at `b = a + 1`, so b is always bigger than a.
+@check triangle(3) is "*\n**\n***" :: triangle(3) === "*\n**\n***"
+@check triangle(1) is "*" :: triangle(1) === "*"
+@check triangle doesn't use .repeat :: !/repeat/.test(String(triangle))
+@check countPairs(4) is 6 and countPairs(10) is 45 :: countPairs(4) === 6 && countPairs(10) === 45
+
+## LESSON quiz-loops | quiz | Quiz: loops
+@q How many times does this print?
+```js
+for (let i = 0; i < 5; i++) {
+  console.log(i);
+}
+```
+- [ ] 4
+- [x] 5
+- [ ] 6
+- [ ] Forever
+@why i takes the values 0, 1, 2, 3, 4. When it reaches 5, `i < 5` is false and the loop stops.
+
+@q What is wrong with this loop?
+```js
+let n = 10;
+while (n > 0) {
+  console.log(n);
+}
+```
+- [ ] Nothing
+- [x] `n` never changes, so the loop runs forever
+- [ ] `while` needs a semicolon
+- [ ] It prints nothing
+@why Nothing inside the loop changes `n`, so `n > 0` stays true forever. It needs `n--` inside.
+
+@q What does `continue` do?
+- [ ] Ends the loop
+- [x] Skips to the next iteration
+- [ ] Restarts the loop from the beginning
+- [ ] Pauses the program
+@why `continue` jumps over the rest of the current iteration; `break` ends the loop entirely.
+
+@q What is `total` at the end?
+```js
+let total = 0;
+for (let i = 1; i <= 3; i++) {
+  total += i * 2;
+}
+```
+- [ ] 6
+- [x] 12
+- [ ] 3
+- [ ] 9
+@why 2 + 4 + 6 = 12. Tracing step by step on paper is the surest way to answer questions like this.
+
+@q An outer loop runs 10 times and an inner loop runs 10 times per outer iteration. How many times does the inner body run?
+- [ ] 10
+- [ ] 20
+- [x] 100
+- [ ] 1000
+@why The inner loop completes fully for each outer iteration: 10 × 10.
+
+@q When is a `while` loop a better fit than a `for` loop?
+- [x] When you don’t know in advance how many iterations you need
+- [ ] When counting from 1 to 10
+- [ ] Never; `for` is always better
+- [ ] When you want the loop to be faster
+@why `for` is natural for “do this N times”; `while` fits “keep going until something happens”.
+
+## LESSON teach-loops | teach | Teach it back: loops
+Explain how a `for` loop works (all three parts) and the **accumulator pattern**, using `sumTo(4)` as your worked example. Mention what causes an infinite loop.
+@point Names the three parts: start, condition, step, and when each runs
+@point Explains the accumulator pattern (a variable before the loop, updated inside, used after)
+@point Traces an example step by step (for example total goes 0, 1, 3, 6, 10)
+@point Explains that an infinite loop happens when the condition never becomes false
+@minwords 80
+@model
+*“A loop repeats code. A `for` loop has three parts in its brackets: the start (`let i = 1`), which runs once; the condition (`i <= 4`), which is checked before every round, so the loop stops when it’s false; and the step (`i++`), which runs after every round. To add up 1 to 4, I use an accumulator: a variable created before the loop, `let total = 0`, which I add to inside the loop with `total += i`. Tracing it: i is 1 so total becomes 1, then i is 2 so total is 3, then 6, then 10. Then i becomes 5, the condition is false, and the loop ends, so I return 10. If the condition can never become false, for example because I forgot `i++` or counted the wrong way, the loop never ends and the program freezes.”*
+
+# STAGE arrays | Stage 5 · Arrays
+goal: Store lists of values and transform them with array methods like map, filter and reduce.
+
+Almost every program works with lists: messages, products, scores, users. Arrays are JavaScript’s lists, and their built-in methods are some of the most used tools in the language.
+
+@link javascript.info: Arrays | https://javascript.info/array
+@link javascript.info: Array methods | https://javascript.info/array-methods
+@link MDN: Array reference (every method, with examples) | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array
+@link Eloquent JavaScript, chapter 4: Data structures | https://eloquentjavascript.net/04_data.html
+@link Eloquent JavaScript, chapter 5: Higher-order functions | https://eloquentjavascript.net/05_higher_order.html
+@link Search YouTube: JavaScript map filter reduce explained | https://www.youtube.com/results?search_query=javascript+map+filter+reduce+explained
+
+## LESSON arrays-basics | code | Creating and reading arrays
+An **array** is an ordered list of values in square brackets:
+
+```js
+const fruits = ["apple", "banana", "cherry"];
+fruits[0]          // "apple": positions (indexes) start at 0
+fruits[2]          // "cherry"
+fruits[5]          // undefined: nothing there
+fruits.length      // 3
+fruits[fruits.length - 1]   // "cherry": the last item, always
+```
+
+Arrays can hold any type, even mixed types or other arrays, but usually all items are the same kind of thing.
+
+To go through every item, use `for...of`. It is simpler than counting indexes yourself:
+
+```js
+for (const fruit of fruits) {
+  console.log(fruit);
+}
+```
+
+If you need the index too, use a classic `for` loop with `fruits[i]`.
+
+> The last index is always `length - 1`. Using `length` itself as an index (`fruits[3]` for a 3-item list) is one of the most common bugs. It’s called an **off-by-one error**.
+@task
+1. Write `lastItem(arr)` that returns the last element (`undefined` for an empty array).
+2. Write `largest(numbers)` that returns the biggest number using a `for...of` loop. Don’t use `Math.max`.
+3. Write `average(numbers)` that returns the average (sum divided by count), or `0` for an empty array.
+@starter
+function lastItem(arr) {
+
+}
+
+function largest(numbers) {
+
+}
+
+function average(numbers) {
+
+}
+
+console.log(lastItem(["a", "b", "c"]));
+console.log(largest([4, 17, 9]));
+console.log(average([2, 4, 9]));
+@solution
+function lastItem(arr) {
+  return arr[arr.length - 1];
+}
+
+function largest(numbers) {
+  let best = numbers[0];
+  for (const n of numbers) {
+    if (n > best) best = n;
+  }
+  return best;
+}
+
+function average(numbers) {
+  if (numbers.length === 0) return 0;
+  let sum = 0;
+  for (const n of numbers) sum += n;
+  return sum / numbers.length;
+}
+
+console.log(lastItem(["a", "b", "c"]));
+console.log(largest([4, 17, 9]));
+console.log(average([2, 4, 9]));
+@hint `return arr[arr.length - 1];` On an empty array that’s index -1, which gives undefined automatically.
+@hint largest: start with `let best = numbers[0];` and replace it whenever you see something bigger. (Starting at 0 would break for lists of negative numbers.)
+@check lastItem(["a","b","c"]) is "c" and lastItem([]) is undefined :: lastItem(["a","b","c"]) === "c" && lastItem([]) === undefined
+@check largest([4, 17, 9]) is 17 :: largest([4,17,9]) === 17
+@check largest works with negative numbers :: largest([-8,-3,-11]) === -3
+@check largest doesn't use Math.max :: !String(largest).includes("Math.max")
+@check average([2, 4, 9]) is 5 and average([]) is 0 :: average([2,4,9]) === 5 && average([]) === 0
+
+## LESSON array-changes | code | Adding, removing and copying
+Arrays have methods to change their contents:
+
+```js
+const list = ["b", "c"];
+list.push("d");      // add to the end      → ["b", "c", "d"]
+list.pop();          // remove from the end → ["b", "c"] (returns "d")
+list.unshift("a");   // add to the start    → ["a", "b", "c"]
+list.shift();        // remove from start   → ["b", "c"] (returns "a")
+list.splice(1, 1);   // at index 1, remove 1 item → ["b"]
+```
+
+These **mutate** (change) the original array. Even with `const`, the *contents* of an array can change; `const` only stops you from replacing the whole array with a new one.
+
+Other methods **don’t** change the original but return a new array:
+
+```js
+const nums = [10, 20, 30, 40];
+nums.slice(1, 3)      // [20, 30]: from index 1 up to (not including) 3
+nums.slice(-2)        // [30, 40]: negative counts from the end
+nums.concat([50])     // [10, 20, 30, 40, 50]
+[...nums]             // a copy (the ... “spread” syntax, more on this soon)
+nums.join(" - ")      // "10 - 20 - 30 - 40": array → string
+"a,b,c".split(",")    // ["a", "b", "c"]: string → array
+```
+
+> **Mutating versus not.** Changing an array that other code also uses can cause bugs that are very hard to find. Many programmers prefer functions that return a **new** array and leave the input untouched. The checks below test for that.
+@task
+1. Write `removeAt(arr, index)` that returns a **new** array without the item at `index`, and does **not** change `arr`.
+2. Write `addToFront(arr, item)` that returns a new array with `item` at the start (again, don’t change `arr`).
+3. Write `middle(arr)` that returns a new array without the first and last items.
+4. Write `reverseWords(sentence)` that reverses the order of words: `"I love code"` becomes `"code love I"`. (`.reverse()` exists, but it mutates. Use it on a copy, or write your own loop.)
+@starter
+function removeAt(arr, index) {
+
+}
+
+function addToFront(arr, item) {
+
+}
+
+function middle(arr) {
+
+}
+
+function reverseWords(sentence) {
+
+}
+
+console.log(removeAt(["a", "b", "c"], 1));
+console.log(reverseWords("I love code"));
+@solution
+function removeAt(arr, index) {
+  return arr.slice(0, index).concat(arr.slice(index + 1));
+}
+
+function addToFront(arr, item) {
+  return [item, ...arr];
+}
+
+function middle(arr) {
+  return arr.slice(1, -1);
+}
+
+function reverseWords(sentence) {
+  return sentence.split(" ").reverse().join(" ");
+}
+
+console.log(removeAt(["a", "b", "c"], 1));
+console.log(reverseWords("I love code"));
+@hint removeAt: the part before the index is `arr.slice(0, index)`, and the part after is `arr.slice(index + 1)`. Join them with `.concat()`.
+@hint addToFront: `[item, ...arr]` builds a new array with item first, then everything from arr.
+@hint reverseWords: `sentence.split(" ")` gives an array of words. `split` already made a new array, so reversing it is safe. Then `.join(" ")`.
+@check removeAt(["a","b","c"], 1) gives ["a","c"] :: JSON.stringify(removeAt(["a","b","c"], 1)) === '["a","c"]'
+@check removeAt doesn't change the original :: (a => (removeAt(a, 0), a.length === 3))(["x","y","z"])
+@check addToFront([2,3], 1) gives [1,2,3] without changing the input :: (a => JSON.stringify(addToFront(a, 1)) === "[1,2,3]" && a.length === 2)([2,3])
+@check middle([1,2,3,4]) gives [2,3] :: JSON.stringify(middle([1,2,3,4])) === "[2,3]"
+@check reverseWords("I love code") is "code love I" :: reverseWords("I love code") === "code love I"
+
+## LESSON array-search | code | Searching arrays
+JavaScript has methods to find things in arrays:
+
+```js
+const nums = [5, 12, 8, 130, 44];
+nums.includes(8)            // true
+nums.indexOf(130)           // 3  (-1 if not found)
+nums.find(n => n > 10)      // 12: the first item that matches
+nums.findIndex(n => n > 10) // 1
+nums.some(n => n > 100)     // true: does at least one match?
+nums.every(n => n > 0)      // true: do all match?
+```
+
+`find`, `findIndex`, `some` and `every` take a **callback** (remember those from stage 3). JavaScript calls your function once for each item, and your function answers “is this the one?” with `true` or `false`.
+
+`n => n > 10` reads as: “given an item n, is it greater than 10?”
+
+These methods save you from writing the same loop over and over. You *could* write `find` yourself with a `for...of` and an `if`, and it’s a good exercise to imagine how.
+@task
+1. Write `hasNegative(nums)` that returns true if any number is below zero. Use `.some`.
+2. Write `allPassed(scores)` that returns true if every score is 50 or more. Use `.every`.
+3. Write `firstLongWord(words)` that returns the first word longer than 5 letters (or `undefined`). Use `.find`.
+4. Write `positionOf(arr, item)` **without** `indexOf` or `findIndex`: use a loop and return the index, or -1.
+@starter
+function hasNegative(nums) {
+
+}
+
+function allPassed(scores) {
+
+}
+
+function firstLongWord(words) {
+
+}
+
+function positionOf(arr, item) {
+
+}
+
+console.log(hasNegative([3, -1, 5]), allPassed([60, 75]), firstLongWord(["hi", "elephant"]));
+@solution
+function hasNegative(nums) {
+  return nums.some(n => n < 0);
+}
+
+function allPassed(scores) {
+  return scores.every(s => s >= 50);
+}
+
+function firstLongWord(words) {
+  return words.find(w => w.length > 5);
+}
+
+function positionOf(arr, item) {
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] === item) return i;
+  }
+  return -1;
+}
+
+console.log(hasNegative([3, -1, 5]), allPassed([60, 75]), firstLongWord(["hi", "elephant"]));
+@hint `return nums.some(n => n < 0);`
+@hint positionOf: use a classic `for (let i = 0; i < arr.length; i++)` loop so you have the index. Return `i` when `arr[i] === item`, and return -1 after the loop.
+@check hasNegative works :: hasNegative([3,-1,5]) === true && hasNegative([1,2]) === false
+@check allPassed works :: allPassed([60,75,50]) === true && allPassed([60,49]) === false
+@check firstLongWord works :: firstLongWord(["hi","elephant","giraffe"]) === "elephant" && firstLongWord(["a"]) === undefined
+@check positionOf works and returns -1 if missing :: positionOf(["a","b","c"], "c") === 2 && positionOf([1,2], 9) === -1
+@check positionOf doesn't use indexOf/findIndex :: !/indexOf|findIndex/.test(String(positionOf))
+
+## LESSON map-filter-reduce | code | map, filter and reduce
+These three methods are the heart of working with data in JavaScript. Each takes a callback and returns a **new** value, leaving the original array alone.
+
+**`map` transforms every item** (same length out as in):
+
+```js
+[1, 2, 3].map(n => n * 10)          // [10, 20, 30]
+["a", "b"].map(s => s.toUpperCase()) // ["A", "B"]
+```
+
+**`filter` keeps the items where the callback returns true**:
+
+```js
+[1, 2, 3, 4].filter(n => n % 2 === 0)   // [2, 4]
+```
+
+**`reduce` combines all items into one value**. It’s the accumulator pattern built in:
+
+```js
+[1, 2, 3, 4].reduce((total, n) => total + n, 0)   // 10
+//                   ↑ running total   ↑ starting value
+```
+
+Read `reduce` as: “start with 0; for each n, the new total is total + n.”
+
+They can be **chained**: each returns a new array that the next one works on:
+
+```js
+const prices = [5, 25, 8, 40];
+const bigTotal = prices
+  .filter(p => p > 10)        // [25, 40]
+  .map(p => p * 1.2)          // [30, 48]
+  .reduce((sum, p) => sum + p, 0);   // 78
+```
+
+The callback also receives the index as a second argument: `.map((item, i) => ...)`. There’s also `forEach`, which runs a function for each item but returns nothing; use it only for side effects like logging.
+@task
+Using `map`, `filter` and `reduce` (**no loops**), write:
+
+1. `doubleAll(nums)`: every number doubled.
+2. `onlyLong(words)`: only words with more than 4 letters.
+3. `total(prices)`: the sum (0 for an empty list).
+4. `sumOfSquaresOfOdds(nums)`: square the odd numbers and add them up. `[1, 2, 3]` gives 1 + 9 = 10.
+@starter
+const doubleAll = nums => nums;
+
+const onlyLong = words => words;
+
+const total = prices => 0;
+
+const sumOfSquaresOfOdds = nums => 0;
+
+console.log(doubleAll([1, 2, 3]));
+@solution
+const doubleAll = nums => nums.map(n => n * 2);
+
+const onlyLong = words => words.filter(w => w.length > 4);
+
+const total = prices => prices.reduce((sum, p) => sum + p, 0);
+
+const sumOfSquaresOfOdds = nums => nums
+  .filter(n => n % 2 !== 0)
+  .map(n => n * n)
+  .reduce((sum, n) => sum + n, 0);
+
+console.log(doubleAll([1, 2, 3]));
+console.log(onlyLong(["cat", "giraffe", "owl", "zebra"]));
+console.log(total([5, 10, 2.5]));
+console.log(sumOfSquaresOfOdds([1, 2, 3]));
+@hint `nums.map(n => n * 2)` and `words.filter(w => w.length > 4)`
+@hint `prices.reduce((sum, p) => sum + p, 0)`. The `0` at the end is the starting value, so an empty list gives 0.
+@hint Chain it: `.filter(...)` for odd numbers, then `.map(...)` to square, then `.reduce(...)` to add.
+@check doubleAll([1,2,3]) gives [2,4,6] :: JSON.stringify(doubleAll([1,2,3])) === "[2,4,6]"
+@check onlyLong keeps words longer than 4 :: JSON.stringify(onlyLong(["cat","giraffe","owl","zebra","bears"])) === '["giraffe","zebra","bears"]'
+@check total([5,10,2.5]) is 17.5 and total([]) is 0 :: total([5,10,2.5]) === 17.5 && total([]) === 0
+@check sumOfSquaresOfOdds([1,2,3]) is 10 :: sumOfSquaresOfOdds([1,2,3]) === 10 && sumOfSquaresOfOdds([2,4]) === 0 && sumOfSquaresOfOdds([-3]) === 9
+@check No for/while loops :: ![doubleAll, onlyLong, total, sumOfSquaresOfOdds].some(f => /\b(for|while)\b/.test(String(f)))
+
+## LESSON sorting-arrays | code | Sorting
+`.sort()` puts an array in order, but it has two traps:
+
+**Trap 1: by default it sorts as text.**
+
+```js
+[10, 1, 5, 100].sort()   // [1, 10, 100, 5]  ← sorted like words!
+```
+
+To sort numbers, give it a **compare function**. It receives two items `a` and `b` and returns a negative number if `a` should come first, a positive number if `b` should come first, or 0 if they’re equal:
+
+```js
+[10, 1, 5, 100].sort((a, b) => a - b)   // [1, 5, 10, 100]  ascending
+[10, 1, 5, 100].sort((a, b) => b - a)   // [100, 10, 5, 1]  descending
+words.sort((a, b) => a.length - b.length)   // shortest first
+```
+
+**Trap 2: it changes the original array.** To keep the original, sort a copy: `[...arr].sort(...)`. Newer JavaScript also has `arr.toSorted(...)`, which returns a sorted copy.
+
+To sort text alphabetically regardless of capitals or accents, use `a.localeCompare(b)`.
+@task
+All of these must return a **new** sorted array and leave the input unchanged:
+
+1. `sortNumbers(nums)`: smallest to largest.
+2. `sortByLength(words)`: shortest word first.
+3. `topThree(scores)`: the three highest scores, biggest first.
+@starter
+function sortNumbers(nums) {
+
+}
+
+function sortByLength(words) {
+
+}
+
+function topThree(scores) {
+
+}
+
+console.log(sortNumbers([10, 1, 5, 100]));
+@solution
+function sortNumbers(nums) {
+  return [...nums].sort((a, b) => a - b);
+}
+
+function sortByLength(words) {
+  return [...words].sort((a, b) => a.length - b.length);
+}
+
+function topThree(scores) {
+  return [...scores].sort((a, b) => b - a).slice(0, 3);
+}
+
+console.log(sortNumbers([10, 1, 5, 100]));
+console.log(sortByLength(["banana", "fig", "apple"]));
+console.log(topThree([50, 90, 70, 100, 60]));
+@hint `return [...nums].sort((a, b) => a - b);` The `[...nums]` makes a copy first.
+@hint topThree: sort descending (`b - a`), then take the first three with `.slice(0, 3)`.
+@check sortNumbers([10,1,5,100]) gives [1,5,10,100] :: JSON.stringify(sortNumbers([10,1,5,100])) === "[1,5,10,100]"
+@check sortNumbers doesn't change the input :: (a => (sortNumbers(a), a[0] === 3))([3,1,2])
+@check sortByLength puts shortest first :: JSON.stringify(sortByLength(["banana","fig","apple"])) === '["fig","apple","banana"]'
+@check topThree([50,90,70,100,60]) gives [100,90,70] :: JSON.stringify(topThree([50,90,70,100,60])) === "[100,90,70]"
+@check topThree doesn't change the input :: (a => (topThree(a), a[0] === 1))([1,9,5,7])
+
+## LESSON spread-destructuring | code | Spread and destructuring
+Two pieces of modern syntax you’ll see constantly.
+
+**Spread `...`** unpacks an array’s items in place:
+
+```js
+const a = [1, 2];
+const b = [3, 4];
+const both = [...a, ...b];        // [1, 2, 3, 4]
+const copy = [...a];              // a new array with the same items
+Math.max(...[4, 9, 2]);           // 9: passes the items as separate arguments
+```
+
+**Destructuring** pulls items out into variables in one line:
+
+```js
+const [first, second] = ["gold", "silver", "bronze"];
+// first = "gold", second = "silver"
+
+const [winner, ...others] = ["Ana", "Ben", "Cy"];
+// winner = "Ana", others = ["Ben", "Cy"]   (the “rest”)
+
+let x = 1, y = 2;
+[x, y] = [y, x];   // swap: x = 2, y = 1
+```
+
+**Rest parameters** let a function accept any number of arguments as an array:
+
+```js
+function sumAll(...nums) {
+  return nums.reduce((s, n) => s + n, 0);
+}
+sumAll(1, 2, 3, 4);   // 10
+```
+@task
+1. Write `merge(a, b)` that returns one array with all items of `a` followed by `b` (use spread).
+2. Write `headAndTail(arr)` that returns `{ head, tail }` (an object, which you’ll study next) where `head` is the first item and `tail` is an array of the rest. Use destructuring: `const [head, ...tail] = arr;`, then `return { head, tail };`.
+3. Write `maxOf(...nums)` that accepts any number of arguments and returns the largest.
+@starter
+function merge(a, b) {
+
+}
+
+function headAndTail(arr) {
+
+}
+
+function maxOf(...nums) {
+
+}
+
+console.log(merge([1, 2], [3]));
+console.log(headAndTail(["a", "b", "c"]));
+console.log(maxOf(3, 8, 1));
+@solution
+function merge(a, b) {
+  return [...a, ...b];
+}
+
+function headAndTail(arr) {
+  const [head, ...tail] = arr;
+  return { head, tail };
+}
+
+function maxOf(...nums) {
+  return Math.max(...nums);
+}
+
+console.log(merge([1, 2], [3]));
+console.log(headAndTail(["a", "b", "c"]));
+console.log(maxOf(3, 8, 1));
+@hint `return [...a, ...b];`
+@hint maxOf: `nums` is already an array. Spread it into `Math.max`: `Math.max(...nums)`.
+@check merge([1,2],[3]) gives [1,2,3] :: JSON.stringify(merge([1,2],[3])) === "[1,2,3]"
+@check headAndTail(["a","b","c"]) gives head "a" and tail ["b","c"] :: (r => r.head === "a" && JSON.stringify(r.tail) === '["b","c"]')(headAndTail(["a","b","c"]))
+@check maxOf(3, 8, 1) is 8 and maxOf(-5) is -5 :: maxOf(3, 8, 1) === 8 && maxOf(-5) === -5
+
+## LESSON quiz-arrays | quiz | Quiz: arrays
+@q `const a = ["x", "y", "z"];` What is `a[a.length]`?
+- [ ] "z"
+- [x] undefined
+- [ ] 3
+- [ ] An error
+@why `a.length` is 3, but the last index is 2. Index 3 is past the end, so you get `undefined`. This is the classic off-by-one error.
+
+@q What does `[3, 1, 2].map(n => n * 2)` return?
+- [x] [6, 2, 4]
+- [ ] [2, 4, 6]
+- [ ] 12
+- [ ] [3, 1, 2]
+@why `map` transforms each item and keeps the order.
+
+@q What does `[1, 2, 3, 4, 5].filter(n => n > 2)` return?
+- [ ] [1, 2]
+- [x] [3, 4, 5]
+- [ ] true
+- [ ] 3
+@why `filter` keeps the items where the callback returns true.
+
+@q What does `[1, 2, 3].reduce((acc, n) => acc + n, 10)` return?
+- [ ] 6
+- [x] 16
+- [ ] [11, 12, 13]
+- [ ] 10
+@why It starts at 10, then adds 1, 2 and 3: 16.
+
+@q What is `[10, 9, 1].sort()`?
+- [ ] [1, 9, 10]
+- [x] [1, 10, 9]
+- [ ] [10, 9, 1]
+- [ ] An error
+@why Without a compare function, sort compares items as text, and "10" comes before "9" alphabetically. Use `.sort((a, b) => a - b)`.
+
+@q Which method changes (mutates) the original array?
+- [ ] `slice`
+- [ ] `map`
+- [x] `push`
+- [ ] `filter`
+@why `push` adds to the existing array. `slice`, `map` and `filter` return new arrays.
+
+@q `const [a, ...rest] = [1, 2, 3];` What is `rest`?
+- [ ] 2
+- [ ] [1, 2, 3]
+- [x] [2, 3]
+- [ ] [3]
+@why `a` takes the first item and `...rest` collects everything left over into a new array.
+
+@q `const list = [1]; list.push(2);` Is that allowed with `const`?
+- [ ] No, const arrays can’t change
+- [x] Yes: `const` stops you replacing the array, not changing its contents
+- [ ] Only if you use `let` after
+- [ ] Only with numbers
+@why `const` means the variable always points to the same array. The array’s contents can still change.
+
+## LESSON teach-arrays | teach | Teach it back: map, filter, reduce
+Explain `map`, `filter` and `reduce` to a beginner. For each, say what goes in, what comes out, and give a small example. Explain what a callback is in this context.
+@point Explains that each method takes a callback function that JavaScript calls for every item
+@point `map`: transforms each item and returns a new array of the same length
+@point `filter`: keeps only items where the callback returns true
+@point `reduce`: combines all items into a single value, with a starting value
+@point Mentions that they don’t change the original array
+@minwords 90
+@model
+*“All three go through an array for you, so you don’t write the loop yourself. You give each one a callback, a small function, and JavaScript calls it once per item. `map` is a transformer: whatever your callback returns becomes the new item, so `[1,2,3].map(n => n * 2)` gives `[2,4,6]`. Same length in and out. `filter` is a bouncer: your callback answers true or false, and only the ‘true’ items get into the new array, so `[1,2,3,4].filter(n => n % 2 === 0)` gives `[2,4]`. `reduce` squashes the whole list into one value: you give it a starting value and a callback that takes the running total and the next item, so `[1,2,3].reduce((sum, n) => sum + n, 0)` gives 6. None of them change the original array. They return something new, which keeps your data safe, and you can chain them.”*
+
+# STAGE objects | Stage 6 · Objects
+goal: Model real-world things with objects, nested data, methods and JSON.
+
+Arrays are lists; **objects** describe things: a user with a name and email, a product with a price and stock count. Combined with arrays, objects can represent almost any data, and this is exactly how data looks when it comes from real websites and APIs.
+
+@link javascript.info: Objects | https://javascript.info/object
+@link javascript.info: Object methods, “this” | https://javascript.info/object-methods
+@link javascript.info: Object.keys, values, entries | https://javascript.info/keys-values-entries
+@link javascript.info: JSON methods | https://javascript.info/json
+@link MDN: Working with objects | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects
+@link Search YouTube: JavaScript objects for beginners | https://www.youtube.com/results?search_query=javascript+objects+for+beginners
+
+## LESSON objects-basics | code | Creating objects
+An **object** groups related values under names called **keys** (or **properties**):
+
+```js
+const book = {
+  title: "Dune",
+  author: "Frank Herbert",
+  year: 1965,
+  available: true
+};
+
+book.title           // "Dune": dot notation
+book["year"]         // 1965: bracket notation
+book.rating = 4.5;   // add a new property
+book.year = 1966;    // change one
+delete book.available;   // remove one
+book.pages           // undefined: no such key
+```
+
+Use **dot notation** normally. Use **brackets** when the key is stored in a variable:
+
+```js
+const field = "author";
+book[field]    // "Frank Herbert"
+book.field     // undefined: looks for a key literally called "field"
+```
+
+**Shorthand:** if a variable has the same name as the key, you can write it once:
+
+```js
+const name = "Rin", age = 21;
+const user = { name, age };   // same as { name: name, age: age }
+```
+
+You can check whether a key exists with `"title" in book` (gives true or false).
+@task
+1. Write `makeUser(name, age)` that returns an object with `name`, `age` and `isAdult` (true when age is 18 or more).
+2. Write `describe(user)` that returns a string like `"Rin (21)"`.
+3. Write `birthday(user)` that returns a **new** user object with `age` one higher, without changing the original. (Hint: `{ ...user, age: user.age + 1 }` copies an object and overrides one key. Spread works on objects too!)
+@starter
+function makeUser(name, age) {
+
+}
+
+function describe(user) {
+
+}
+
+function birthday(user) {
+
+}
+
+const rin = makeUser("Rin", 21);
+console.log(rin);
+console.log(describe(rin));
+@solution
+function makeUser(name, age) {
+  return { name, age, isAdult: age >= 18 };
+}
+
+function describe(user) {
+  return `${user.name} (${user.age})`;
+}
+
+function birthday(user) {
+  return { ...user, age: user.age + 1 };
+}
+
+const rin = makeUser("Rin", 21);
+console.log(rin);
+console.log(describe(rin));
+console.log(birthday(rin));
+@hint `return { name, age, isAdult: age >= 18 };`
+@hint In describe, use `user.name` and `user.age` inside a template literal.
+@check makeUser returns name and age :: (u => u.name === "Rin" && u.age === 21)(makeUser("Rin", 21))
+@check isAdult is true at 18 and false at 17 :: makeUser("A", 18).isAdult === true && makeUser("B", 17).isAdult === false
+@check describe returns "Rin (21)" :: describe({ name: "Rin", age: 21 }) === "Rin (21)"
+@check birthday returns a new object with age + 1 :: (u => { const b = birthday(u); return b.age === 31 && b.name === "Al" && u.age === 30 && b !== u; })({ name: "Al", age: 30 })
+
+## LESSON nested-data | code | Nested data
+Objects can contain arrays and other objects, as deep as you need. This is what real data looks like:
+
+```js
+const order = {
+  id: 1042,
+  customer: {
+    name: "Mo",
+    address: { city: "Leeds", postcode: "LS1" }
+  },
+  items: [
+    { name: "Pen", price: 2 },
+    { name: "Notebook", price: 6 }
+  ]
+};
+
+order.customer.address.city    // "Leeds"
+order.items[1].name            // "Notebook"
+order.items.length             // 2
+```
+
+Read a path left to right: *order → its customer → their address → the city*.
+
+**Missing data.** If something in the middle is missing, you get an error:
+
+```js
+const guest = { name: "Al" };
+guest.address.city    // ✗ TypeError: Cannot read properties of undefined
+```
+
+**Optional chaining** `?.` stops safely and gives `undefined` instead:
+
+```js
+guest.address?.city            // undefined, no error
+guest.address?.city ?? "Unknown"   // "Unknown"
+```
+@task
+1. Write `getCity(user)` that returns `user.address.city`, or `"Unknown"` if the user has no address or no city.
+2. Write `orderTotal(order)` that returns the sum of `price × qty` for every item in `order.items`.
+3. Write `itemNames(order)` that returns an array of the item names.
+@starter
+function getCity(user) {
+
+}
+
+function orderTotal(order) {
+
+}
+
+function itemNames(order) {
+
+}
+
+const order = {
+  id: 7,
+  items: [
+    { name: "Pen", price: 2, qty: 3 },
+    { name: "Notebook", price: 6, qty: 1 }
+  ]
+};
+console.log(orderTotal(order), itemNames(order));
+console.log(getCity({ name: "Al" }));
+@solution
+function getCity(user) {
+  return user.address?.city ?? "Unknown";
+}
+
+function orderTotal(order) {
+  return order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+}
+
+function itemNames(order) {
+  return order.items.map(item => item.name);
+}
+
+const order = {
+  id: 7,
+  items: [
+    { name: "Pen", price: 2, qty: 3 },
+    { name: "Notebook", price: 6, qty: 1 }
+  ]
+};
+console.log(orderTotal(order), itemNames(order));
+console.log(getCity({ name: "Al" }));
+@hint `return user.address?.city ?? "Unknown";`
+@hint orderTotal: `order.items.reduce((sum, item) => sum + item.price * item.qty, 0)`
+@check getCity returns the city when present :: getCity({ address: { city: "Leeds" } }) === "Leeds"
+@check getCity returns "Unknown" when the address or city is missing :: getCity({ name: "Al" }) === "Unknown" && getCity({ address: {} }) === "Unknown"
+@check orderTotal works :: orderTotal({ items: [{ price: 2, qty: 3 }, { price: 6, qty: 1 }] }) === 12 && orderTotal({ items: [] }) === 0
+@check itemNames works :: JSON.stringify(itemNames({ items: [{ name: "Pen" }, { name: "Ink" }] })) === '["Pen","Ink"]'
+
+## LESSON object-loops | code | Looping over objects
+Objects aren’t lists, but you can still go through their contents with these three:
+
+```js
+const scores = { ana: 12, ben: 7, cy: 15 };
+
+Object.keys(scores)     // ["ana", "ben", "cy"]
+Object.values(scores)   // [12, 7, 15]
+Object.entries(scores)  // [["ana", 12], ["ben", 7], ["cy", 15]]
+
+for (const [name, score] of Object.entries(scores)) {
+  console.log(`${name}: ${score}`);
+}
+```
+
+Because these return arrays, you can use everything from the arrays stage on them: `Object.values(scores).reduce(...)`.
+
+**Objects as counters or lookup tables** is a pattern you’ll use constantly:
+
+```js
+const counts = {};
+for (const letter of "banana") {
+  counts[letter] = (counts[letter] || 0) + 1;
+}
+// { b: 1, a: 3, n: 2 }
+```
+
+`counts[letter] || 0` means “the current count, or 0 if there isn’t one yet”.
+@task
+1. Write `totalScore(scores)`: the sum of all values in the object.
+2. Write `bestPlayer(scores)`: the **key** with the highest value. `{ ana: 12, ben: 7, cy: 15 }` gives `"cy"`.
+3. Write `letterCounts(word)`: an object counting each letter. `"banana"` gives `{ b: 1, a: 3, n: 2 }`.
+@starter
+function totalScore(scores) {
+
+}
+
+function bestPlayer(scores) {
+
+}
+
+function letterCounts(word) {
+
+}
+
+const scores = { ana: 12, ben: 7, cy: 15 };
+console.log(totalScore(scores), bestPlayer(scores));
+console.log(letterCounts("banana"));
+@solution
+function totalScore(scores) {
+  return Object.values(scores).reduce((sum, s) => sum + s, 0);
+}
+
+function bestPlayer(scores) {
+  let best = null;
+  for (const [name, score] of Object.entries(scores)) {
+    if (best === null || score > scores[best]) best = name;
+  }
+  return best;
+}
+
+function letterCounts(word) {
+  const counts = {};
+  for (const letter of word) {
+    counts[letter] = (counts[letter] || 0) + 1;
+  }
+  return counts;
+}
+
+const scores = { ana: 12, ben: 7, cy: 15 };
+console.log(totalScore(scores), bestPlayer(scores));
+console.log(letterCounts("banana"));
+@hint totalScore: `Object.values(scores)` gives an array of numbers. Add them with reduce.
+@hint bestPlayer: loop over `Object.entries(scores)` and remember the name with the highest score seen so far.
+@hint letterCounts: `for (const letter of word)` loops over the characters of a string.
+@check totalScore({ana:12, ben:7, cy:15}) is 34 :: totalScore({ ana: 12, ben: 7, cy: 15 }) === 34 && totalScore({}) === 0
+@check bestPlayer returns "cy" :: bestPlayer({ ana: 12, ben: 7, cy: 15 }) === "cy" && bestPlayer({ x: -5, y: -2 }) === "y"
+@check letterCounts("banana") is { b: 1, a: 3, n: 2 } :: (c => c.b === 1 && c.a === 3 && c.n === 2 && Object.keys(c).length === 3)(letterCounts("banana"))
+
+## LESSON methods-this | code | Methods and this
+An object can hold functions too. A function stored in an object is called a **method**:
+
+```js
+const counter = {
+  count: 0,
+  increment() {
+    this.count++;
+  },
+  report() {
+    return `Count is ${this.count}`;
+  }
+};
+
+counter.increment();
+counter.increment();
+counter.report();   // "Count is 2"
+```
+
+Inside a method, **`this`** means “the object this method was called on”. When you write `counter.increment()`, `this` is `counter`. It lets an object’s methods work with its own data.
+
+You’ve been using methods all along: `"hi".toUpperCase()` and `[1, 2].push(3)` are methods of strings and arrays.
+
+> **Arrow functions don’t have their own `this`.** Write methods with the short `name() { }` syntax shown above, not as `name: () => { }`, or `this` won’t be the object.
+@task
+Create an object `account` with:
+
+- `owner`: `"Sam"`
+- `balance`: `0`
+- `history`: an empty array
+- `deposit(amount)`: adds to the balance, pushes `"deposit AMOUNT"` to history, and returns the new balance
+- `withdraw(amount)`: if the amount is more than the balance, returns `"Insufficient funds"` and changes nothing; otherwise subtracts it, pushes `"withdraw AMOUNT"` to history, and returns the new balance
+@starter
+const account = {
+  owner: "Sam",
+  // balance, history, deposit, withdraw
+};
+
+console.log(account.deposit(50));
+console.log(account.withdraw(80));
+console.log(account.withdraw(20));
+console.log(account.history);
+@solution
+const account = {
+  owner: "Sam",
+  balance: 0,
+  history: [],
+  deposit(amount) {
+    this.balance += amount;
+    this.history.push(`deposit ${amount}`);
+    return this.balance;
+  },
+  withdraw(amount) {
+    if (amount > this.balance) return "Insufficient funds";
+    this.balance -= amount;
+    this.history.push(`withdraw ${amount}`);
+    return this.balance;
+  }
+};
+
+console.log(account.deposit(50));
+console.log(account.withdraw(80));
+console.log(account.withdraw(20));
+console.log(account.history);
+@hint Inside the methods, always use `this.balance` and `this.history`, not `account.balance`.
+@hint ``this.history.push(`deposit ${amount}`);``
+@check The run printed 50, "Insufficient funds", then 30 :: __logs[0] === "50" && __logs[1] === "Insufficient funds" && __logs[2] === "30"
+@check balance ends at 30 :: account.balance === 30
+@check history is ["deposit 50", "withdraw 20"] :: JSON.stringify(account.history) === '["deposit 50","withdraw 20"]'
+@check Methods use this :: String(account.deposit).includes("this") && String(account.withdraw).includes("this")
+
+## LESSON json | code | JSON: data as text
+**JSON** (JavaScript Object Notation) is a text format for data. It looks almost exactly like JavaScript objects and arrays, and it’s how programs send data to each other over the internet: nearly every web API speaks JSON.
+
+```js
+const user = { name: "Ana", langs: ["JS", "Python"] };
+
+const text = JSON.stringify(user);
+// '{"name":"Ana","langs":["JS","Python"]}': a string
+
+const back = JSON.parse(text);
+// a real object again: back.langs[0] is "JS"
+```
+
+JSON rules are stricter than JavaScript: keys must be in **double quotes**, strings use double quotes, and there are no functions, comments or trailing commas.
+
+`JSON.stringify(value, null, 2)` makes it readable with indentation, which is handy for logging.
+
+`JSON.parse` throws an error if the text isn’t valid JSON. You’ll learn to handle that safely with `try...catch` in stage 8.
+
+A popular trick: `JSON.parse(JSON.stringify(obj))` makes a **deep copy** of plain data, so nested objects are copied too, not shared. Modern JavaScript also has `structuredClone(obj)` for this.
+@task
+1. Write `toJSON(obj)` that returns the JSON string of an object.
+2. Write `getField(jsonText, key)` that parses the JSON text and returns the value of `key`.
+3. Write `deepCopy(obj)` that returns a deep copy, so changing the copy’s nested data doesn’t affect the original.
+@starter
+function toJSON(obj) {
+
+}
+
+function getField(jsonText, key) {
+
+}
+
+function deepCopy(obj) {
+
+}
+
+console.log(toJSON({ a: 1 }));
+console.log(getField('{"city":"Oslo","temp":-3}', "city"));
+@solution
+function toJSON(obj) {
+  return JSON.stringify(obj);
+}
+
+function getField(jsonText, key) {
+  return JSON.parse(jsonText)[key];
+}
+
+function deepCopy(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+console.log(toJSON({ a: 1 }));
+console.log(getField('{"city":"Oslo","temp":-3}', "city"));
+@hint `JSON.parse(jsonText)` gives an object; then use brackets with the key: `[key]`.
+@hint deepCopy: turn it into text and back again.
+@check toJSON({a:1,b:[2]}) gives '{"a":1,"b":[2]}' :: toJSON({ a: 1, b: [2] }) === '{"a":1,"b":[2]}'
+@check getField works :: getField('{"city":"Oslo","temp":-3}', "temp") === -3
+@check deepCopy copies nested data :: (o => { const c = deepCopy(o); c.inner.x = 99; return o.inner.x === 1 && c.inner.x === 99; })({ inner: { x: 1 } })
+
+## LESSON gradebook-project | project | Project: class gradebook
+Real data is usually **an array of objects**: a list of users, products or students. Combining array methods with objects is the single most useful skill from this stage.
+
+```js
+const students = [
+  { name: "Ana", scores: [90, 85, 77] },
+  { name: "Ben", scores: [60, 72, 58] }
+];
+
+students.map(s => s.name)              // ["Ana", "Ben"]
+students.filter(s => s.scores[0] > 80) // [Ana's object]
+students.find(s => s.name === "Ben")   // Ben's object
+```
+
+**Plan first.** For each function below, write in a comment what goes in, what should come out, and the steps in between, before writing the code. Professionals do this too.
+@task
+Using the `students` array in the editor (and working for any similar array):
+
+1. `averageOf(student)`: the average of a student’s scores, rounded to 1 decimal place as a **number** (`Math.round(x * 10) / 10`).
+2. `withAverages(students)`: a new array of `{ name, average }` objects.
+3. `honorRoll(students)`: an array of **names** of students whose average is 85 or more, sorted alphabetically.
+4. `classSummary(students)`: an object `{ count, classAverage, top }` where `classAverage` is the average of the students’ averages (1 decimal place) and `top` is the name of the student with the highest average.
+@starter
+const students = [
+  { name: "Ana", scores: [90, 85, 77] },
+  { name: "Ben", scores: [60, 72, 58] },
+  { name: "Cleo", scores: [95, 88, 92] },
+  { name: "Dev", scores: [85, 90, 81] }
+];
+
+function averageOf(student) {
+
+}
+
+function withAverages(students) {
+
+}
+
+function honorRoll(students) {
+
+}
+
+function classSummary(students) {
+
+}
+
+console.log(withAverages(students));
+console.log(honorRoll(students));
+console.log(classSummary(students));
+@solution
+const students = [
+  { name: "Ana", scores: [90, 85, 77] },
+  { name: "Ben", scores: [60, 72, 58] },
+  { name: "Cleo", scores: [95, 88, 92] },
+  { name: "Dev", scores: [85, 90, 81] }
+];
+
+const round1 = x => Math.round(x * 10) / 10;
+
+function averageOf(student) {
+  const sum = student.scores.reduce((a, b) => a + b, 0);
+  return round1(sum / student.scores.length);
+}
+
+function withAverages(students) {
+  return students.map(s => ({ name: s.name, average: averageOf(s) }));
+}
+
+function honorRoll(students) {
+  return withAverages(students)
+    .filter(s => s.average >= 85)
+    .map(s => s.name)
+    .sort();
+}
+
+function classSummary(students) {
+  const rows = withAverages(students);
+  const classAverage = round1(rows.reduce((sum, r) => sum + r.average, 0) / rows.length);
+  let top = rows[0];
+  for (const r of rows) if (r.average > top.average) top = r;
+  return { count: rows.length, classAverage, top: top.name };
+}
+
+console.log(withAverages(students));
+console.log(honorRoll(students));
+console.log(classSummary(students));
+@hint To return an object from an arrow function in one line, wrap it in brackets: `s => ({ name: s.name, average: averageOf(s) })`.
+@hint honorRoll can reuse withAverages: filter, then map to names, then `.sort()` (alphabetical is the default for strings).
+@hint Reuse your own functions: classSummary is much easier once withAverages works.
+@check averageOf Ana is 84 :: averageOf({ name: "Ana", scores: [90, 85, 77] }) === 84
+@check averageOf rounds to 1 decimal :: averageOf({ scores: [1, 2, 2] }) === 1.7
+@check withAverages returns name/average objects :: JSON.stringify(withAverages([{ name: "X", scores: [80, 90] }])) === '[{"name":"X","average":85}]'
+@check honorRoll gives ["Cleo", "Dev"] :: JSON.stringify(honorRoll(students)) === '["Cleo","Dev"]'
+@check classSummary is correct :: (s => s.count === 4 && s.classAverage === 81.1 && s.top === "Cleo")(classSummary(students))
+
+## LESSON quiz-objects | quiz | Quiz: objects
+@q `const key = "color"; const car = { color: "red" };` Which gives `"red"`?
+- [ ] `car.key`
+- [x] `car[key]`
+- [ ] `car."color"`
+- [ ] `car(key)`
+@why Brackets evaluate the variable `key` to `"color"`. `car.key` looks for a property literally named “key”.
+
+@q What does `Object.keys({ a: 1, b: 2 })` return?
+- [x] ["a", "b"]
+- [ ] [1, 2]
+- [ ] 2
+- [ ] { a, b }
+@why `keys` gives the property names; `values` gives the values.
+
+@q What is `this` inside a method called as `user.greet()`?
+- [ ] The greet function
+- [x] The `user` object
+- [ ] The global window
+- [ ] undefined, always
+@why `this` refers to the object before the dot in the call.
+
+@q `const p = { name: "Al" };` What does `p.address.city` do?
+- [ ] Returns undefined
+- [x] Throws a TypeError, because `p.address` is undefined
+- [ ] Returns ""
+- [ ] Creates the address
+@why You can’t read a property of `undefined`. Use `p.address?.city` to get `undefined` safely.
+
+@q Which is valid JSON?
+- [ ] `{name: "Ana"}`
+- [ ] `{'name': 'Ana'}`
+- [x] `{"name": "Ana"}`
+- [ ] `{"name": "Ana",}`
+@why JSON requires double-quoted keys and strings, and no trailing commas.
+
+@q What does `{ ...user, age: 40 }` do?
+- [ ] Changes user’s age to 40
+- [x] Makes a new object with all of user’s properties, but age set to 40
+- [ ] Deletes all properties except age
+- [ ] A syntax error
+@why Spread copies the properties into a new object; later keys override earlier ones. The original isn’t touched.
+
+@q What does `JSON.stringify({ a: [1, 2] })` produce?
+- [ ] An object
+- [x] The string `'{"a":[1,2]}'`
+- [ ] An array
+- [ ] undefined
+@why `stringify` turns data into text; `parse` turns text back into data.
+
+## LESSON teach-objects | teach | Teach it back: objects and arrays of objects
+Explain what an object is, how it differs from an array, and how you’d find all products under £10 in an array of product objects. Write the code as part of your explanation.
+@point Explains an object as named properties (key–value pairs) describing one thing
+@point Contrasts with arrays (ordered list, accessed by number index)
+@point Shows dot and bracket access, and when brackets are needed
+@point Includes working code using `filter` on an array of objects
+@minwords 80
+@model
+*“An array is a numbered list: you get things out by position, like `fruits[0]`. An object describes one thing with named labels instead of numbers: `{ name: "Pen", price: 2 }`. You read a property with a dot, `product.price`, or with brackets, `product["price"]`, and you need brackets when the key name is stored in a variable. In real apps you usually have both together: an array of objects, where each object is one product. To find everything under £10, I filter the array and look inside each object: `const cheap = products.filter(p => p.price < 10);`. The callback receives one product object at a time, `p.price` reads its price, and only the products where that’s true end up in the new array.”*
+
+# STAGE thinking | Stage 7 · Thinking like a programmer
+goal: Solve unfamiliar problems step by step, debug systematically and use documentation.
+
+Knowing the syntax is half the job. The other half, and the half that makes someone good, is **problem solving**: taking a problem you’ve never seen and working out a solution. This stage teaches the method and gives you classic challenges to practise on.
+
+@link Book: “Think Like a Programmer” by V. Anton Spraul | https://nostarch.com/thinklikeaprogrammer | the classic on problem solving
+@link Codewars: daily practice challenges | https://www.codewars.com | start at 8 kyu (easiest)
+@link Exercism: JavaScript track with free mentoring | https://exercism.org/tracks/javascript
+@link Chrome DevTools: debug JavaScript | https://developer.chrome.com/docs/devtools/javascript | official tutorial
+@link javascript.info: Debugging in the browser | https://javascript.info/debugging-chrome
+@link Search YouTube: how to solve coding problems (problem solving for beginners) | https://www.youtube.com/results?search_query=how+to+solve+coding+problems+beginners+problem+solving
+
+## LESSON problem-solving | read | A method for solving any problem
+When beginners see a new problem, they often stare at the empty editor waiting for the code to appear. Experienced programmers don’t do that. They follow a process. Here’s one that works:
+
+### 1. Understand the problem
+- Restate it in your own words.
+- What goes **in**? What comes **out**? What types are they?
+- Work out **examples by hand**, including odd ones (“edge cases”): an empty string, zero, negative numbers, one item, duplicates.
+
+### 2. Plan in plain language (pseudocode)
+Write the steps as comments before writing any code:
+
+```js
+// isPalindrome("racecar")
+// 1. make it lowercase
+// 2. reverse it
+// 3. compare the reversed version with the original
+```
+
+If you can’t describe the steps in English, you can’t write them in code yet. Go back to the examples: how did *you* solve them by hand?
+
+### 3. Break it down
+Stuck on the whole thing? Solve a smaller piece first. Can you reverse a string? Can you lowercase one? Then combine them.
+
+### 4. Write the code, a little at a time
+Write a few lines, `console.log` to check, then continue. Don’t write 30 lines and hope.
+
+### 5. Test and reflect
+Run your examples, especially the edge cases. When it works, ask: *Is there a simpler way? Could someone else read this?*
+
+> Most of programming is steps 1–3. If you’re stuck typing, you’re probably stuck thinking. Step away from the keyboard and use paper.
+
+## LESSON debugging | read | Debugging like a professional
+A **bug** is when your code does something different from what you expected. **Debugging** is finding out why. It’s a skill, and it follows a method:
+
+1. **Reproduce it.** Find an input that reliably shows the problem.
+2. **Read the error message**, if there is one. It tells you the type of error, and often the line.
+3. **Check your assumptions.** Bugs live where you *assume* something is true. Print values to check: `console.log("total is", total)`. Log inside loops to see each step.
+4. **Narrow it down.** Comment out half the code, or check the value halfway through. Is it already wrong at that point? Then the bug is earlier. Keep halving.
+5. **Fix one thing, then test again.**
+
+**Rubber duck debugging:** explain your code line by line, out loud, to a rubber duck (or anyone). Very often you find the bug mid-sentence, because explaining forces you to check each assumption.
+
+**Browser DevTools:** every browser has a built-in debugger (press F12). You can pause code on any line with a **breakpoint** and inspect every variable. The links on the stage page show how.
+
+The code on the right has a bug: `average` returns the wrong number. Use the logs to find it before reading the answer below.
+
+> **Answer:** the loop condition is `i <= nums.length`, so it runs once too often. `nums[3]` is `undefined`, and `sum + undefined` is `NaN`. Use `i < nums.length`. Classic off-by-one!
+@try
+function average(nums) {
+  let sum = 0;
+  for (let i = 0; i <= nums.length; i++) {
+    console.log("i =", i, "item =", nums[i], "sum so far =", sum);
+    sum += nums[i];
+  }
+  return sum / nums.length;
+}
+
+console.log("average:", average([2, 4, 6]));
+
+## LESSON reading-docs | read | Reading documentation and getting help
+No programmer remembers everything. Professionals look things up all day long. Knowing **where and how to look** is a core skill.
+
+### MDN: the JavaScript reference
+[MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/JavaScript) documents every feature. A typical page, for example for `Array.prototype.map`, has:
+
+- A short description of what it does.
+- **Syntax:** how to call it. Parameters in `[brackets]` are optional.
+- **Return value:** what you get back. Many bugs come from not checking this.
+- **Examples** you can copy and experiment with.
+
+Tip: search for “mdn” plus what you want, such as *“mdn string replace”*, to get the right page first.
+
+### How to search well
+- Include the language: *“javascript remove item from array”*.
+- Paste the error message (without your variable names).
+- Prefer recent results; JavaScript changed a lot around 2015 (“ES6”), and old answers use `var` and outdated patterns.
+
+### How to ask for help
+When you ask a person, or a forum like Stack Overflow or a Discord community:
+
+1. What you’re trying to do.
+2. What you expected.
+3. What actually happened, with the exact error.
+4. The smallest piece of code that shows the problem.
+5. What you’ve already tried.
+
+Writing this out often solves the problem by itself.
+
+### Using AI assistants wisely
+AI chat assistants can be excellent tutors: ask them to *explain* an error or a concept, or to give you a hint. But if you paste a problem and copy the answer, you skip the learning, and it shows the moment you have to work without it. A good rule: **ask for explanations and hints, not solutions**, and always make sure you could rewrite the code yourself.
+
+## LESSON ch-palindrome | code | Challenge: palindromes
+A **palindrome** reads the same forwards and backwards: “racecar”, “level”, “A man, a plan, a canal: Panama”.
+
+Use the method: understand it (what about capitals? spaces? punctuation?), work through examples, plan, then code.
+
+Useful tools:
+
+- `str.split("")` turns a string into an array of characters; `.reverse()` and `.join("")` turn it back.
+- `str.toLowerCase()`
+- `str.replace(/[^a-z0-9]/g, "")` removes everything that isn’t a lowercase letter or digit. That `/.../g` is a **regular expression**, a pattern for matching text. You’ll learn more about them later; for now, use this one as is.
+@task
+1. Write `reverseString(str)`.
+2. Write `isPalindrome(str)` that ignores capitals, spaces and punctuation.
+@starter
+// Plan first! Write your steps as comments.
+
+function reverseString(str) {
+
+}
+
+function isPalindrome(str) {
+
+}
+
+console.log(reverseString("hello"));
+console.log(isPalindrome("Racecar"));
+console.log(isPalindrome("A man, a plan, a canal: Panama"));
+@solution
+function reverseString(str) {
+  return str.split("").reverse().join("");
+}
+
+function isPalindrome(str) {
+  const clean = str.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return clean === reverseString(clean);
+}
+
+console.log(reverseString("hello"));
+console.log(isPalindrome("Racecar"));
+console.log(isPalindrome("A man, a plan, a canal: Panama"));
+@hint reverseString: `str.split("").reverse().join("")`, or build a new string with a loop that goes from the end to the start.
+@hint isPalindrome: clean the string first (lowercase, remove non-letters), then compare it with its reverse. Reuse reverseString!
+@check reverseString("hello") is "olleh" :: reverseString("hello") === "olleh" && reverseString("") === ""
+@check Simple palindromes are detected :: isPalindrome("racecar") && isPalindrome("level")
+@check Capitals and punctuation are ignored :: isPalindrome("Racecar") && isPalindrome("A man, a plan, a canal: Panama")
+@check Non-palindromes return false :: isPalindrome("hello") === false && isPalindrome("ab") === false
+
+## LESSON ch-fizzbuzz | code | Challenge: FizzBuzz
+The most famous programming interview warm-up. It tests loops, conditions and `%`, and whether you think about **order**.
+
+For each number from 1 to `n`:
+
+- divisible by both 3 and 5 → `"FizzBuzz"`
+- otherwise divisible by 3 → `"Fizz"`
+- otherwise divisible by 5 → `"Buzz"`
+- otherwise → the number itself
+@task
+Write `fizzbuzz(n)` that **returns an array**. `fizzbuzz(5)` is `[1, 2, "Fizz", 4, "Buzz"]`.
+@starter
+function fizzbuzz(n) {
+  const result = [];
+
+  return result;
+}
+
+console.log(fizzbuzz(15));
+@solution
+function fizzbuzz(n) {
+  const result = [];
+  for (let i = 1; i <= n; i++) {
+    if (i % 15 === 0) result.push("FizzBuzz");
+    else if (i % 3 === 0) result.push("Fizz");
+    else if (i % 5 === 0) result.push("Buzz");
+    else result.push(i);
+  }
+  return result;
+}
+
+console.log(fizzbuzz(15));
+@hint Check “divisible by both” **first**; otherwise 15 would match the “Fizz” check and stop there.
+@hint Divisible by both 3 and 5 is the same as divisible by 15.
+@check fizzbuzz(5) gives [1, 2, "Fizz", 4, "Buzz"] :: JSON.stringify(fizzbuzz(5)) === '[1,2,"Fizz",4,"Buzz"]'
+@check The 15th item is "FizzBuzz" :: fizzbuzz(15)[14] === "FizzBuzz"
+@check Plain numbers stay numbers, not strings :: fizzbuzz(7)[6] === 7
+@check fizzbuzz(100) has 100 items :: fizzbuzz(100).length === 100
+
+## LESSON ch-wordcount | code | Challenge: word frequency
+Counting things is one of the most common tasks in programming: votes, page visits, words in a document. Use an object as the counter (you saw this pattern in the objects stage).
+
+Plan it: how do you split text into words? What about capitals? What about extra spaces?
+
+- `.split(/\s+/)` splits on any run of whitespace.
+- `.trim()` removes spaces at the start and end.
+@task
+1. Write `countWords(text)` that returns an object counting each word, ignoring case. `"The cat and the hat"` gives `{ the: 2, cat: 1, and: 1, hat: 1 }`. A blank string gives `{}`.
+2. Write `mostCommon(text)` that returns the most frequent word (if there’s a tie, the one that appears first).
+@starter
+function countWords(text) {
+  const counts = {};
+
+  return counts;
+}
+
+function mostCommon(text) {
+
+}
+
+console.log(countWords("The cat and the hat"));
+console.log(mostCommon("to be or not to be to"));
+@solution
+function countWords(text) {
+  const counts = {};
+  const words = text.toLowerCase().trim().split(/\s+/);
+  for (const word of words) {
+    if (word === "") continue;
+    counts[word] = (counts[word] || 0) + 1;
+  }
+  return counts;
+}
+
+function mostCommon(text) {
+  const counts = countWords(text);
+  let best = null;
+  for (const [word, n] of Object.entries(counts)) {
+    if (best === null || n > counts[best]) best = word;
+  }
+  return best;
+}
+
+console.log(countWords("The cat and the hat"));
+console.log(mostCommon("to be or not to be to"));
+@hint `text.toLowerCase().trim().split(/\s+/)` gives an array of words.
+@hint A blank string splits into `[""]`, so skip empty words with `if (word === "") continue;`.
+@hint mostCommon: reuse countWords, then find the key with the biggest value (like bestPlayer in the objects stage). Objects keep keys in the order they were added, so the first one wins ties.
+@check Counts "The cat and the hat" correctly :: (c => c.the === 2 && c.cat === 1 && c.and === 1 && c.hat === 1 && Object.keys(c).length === 4)(countWords("The cat and the hat"))
+@check Ignores case and extra spaces :: JSON.stringify(countWords("  Go  GO go ")) === '{"go":3}'
+@check A blank string gives {} :: Object.keys(countWords("   ")).length === 0
+@check mostCommon works :: mostCommon("to be or not to be to") === "to" && mostCommon("a b b a") === "a"
+
+## LESSON ch-anagram | code | Challenge: anagrams
+Two words are **anagrams** if they use exactly the same letters: “listen” and “silent”, “Dormitory” and “dirty room”.
+
+There are at least two good strategies. Try to think of both before coding:
+
+1. **Sort:** sort the letters of each word and compare.
+2. **Count:** count each letter in both words and compare the counts.
+
+The sort approach is shorter to write; the count approach is faster for very long strings. Knowing several ways to solve a problem, and their trade-offs, is a mark of real understanding.
+@task
+Write `isAnagram(a, b)` that ignores capitals and spaces. Then write `groupAnagrams(words)` that returns an array of groups (arrays) of words that are anagrams of each other, in the order each group first appears. `["eat", "tea", "tan", "ate", "nat", "bat"]` gives `[["eat","tea","ate"], ["tan","nat"], ["bat"]]`.
+@starter
+function isAnagram(a, b) {
+
+}
+
+function groupAnagrams(words) {
+
+}
+
+console.log(isAnagram("listen", "silent"));
+console.log(groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]));
+@solution
+const signature = word => word.toLowerCase().replace(/\s/g, "").split("").sort().join("");
+
+function isAnagram(a, b) {
+  return signature(a) === signature(b);
+}
+
+function groupAnagrams(words) {
+  const groups = {};
+  for (const w of words) {
+    const key = signature(w);
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(w);
+  }
+  return Object.values(groups);
+}
+
+console.log(isAnagram("listen", "silent"));
+console.log(groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]));
+@hint Write a helper that turns a word into its sorted letters: “silent” becomes “eilnst”. Two words are anagrams if their sorted forms are equal.
+@hint groupAnagrams: use an object where the key is the sorted form and the value is an array of words. `Object.values(groups)` gives the groups at the end.
+@check isAnagram("listen", "silent") is true :: isAnagram("listen", "silent") === true
+@check Ignores capitals and spaces :: isAnagram("Dormitory", "dirty room") === true
+@check Different letters give false :: isAnagram("abc", "abd") === false && isAnagram("aab", "abb") === false
+@check groupAnagrams groups correctly :: JSON.stringify(groupAnagrams(["eat","tea","tan","ate","nat","bat"])) === '[["eat","tea","ate"],["tan","nat"],["bat"]]'
+
+## LESSON ch-strings | code | Challenge: text tools
+Three small string utilities like the ones in real codebases. Each one uses ideas you already know; the challenge is in combining them.
+
+- `str[0].toUpperCase() + str.slice(1)` capitalises the first letter of a word.
+- The vowels are a, e, i, o and u. `"aeiou".includes(letter)` checks for one.
+@task
+1. `titleCase(sentence)`: capitalise the first letter of every word and lowercase the rest. `"hello WORLD of code"` gives `"Hello World Of Code"`.
+2. `countVowels(str)`: the number of vowels, ignoring case.
+3. `truncate(str, max)`: if `str` is longer than `max` characters, cut it so that the result, **including** a trailing `"..."`, is exactly `max` characters long; otherwise return it unchanged. `truncate("Hello world", 8)` gives `"Hello..."`.
+@starter
+function titleCase(sentence) {
+
+}
+
+function countVowels(str) {
+
+}
+
+function truncate(str, max) {
+
+}
+
+console.log(titleCase("hello WORLD of code"));
+console.log(countVowels("Programming"));
+console.log(truncate("Hello world", 8));
+@solution
+function titleCase(sentence) {
+  return sentence
+    .split(" ")
+    .map(w => w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w)
+    .join(" ");
+}
+
+function countVowels(str) {
+  let count = 0;
+  for (const ch of str.toLowerCase()) {
+    if ("aeiou".includes(ch)) count++;
+  }
+  return count;
+}
+
+function truncate(str, max) {
+  if (str.length <= max) return str;
+  return str.slice(0, max - 3) + "...";
+}
+
+console.log(titleCase("hello WORLD of code"));
+console.log(countVowels("Programming"));
+console.log(truncate("Hello world", 8));
+@hint titleCase: split into words, map each word to its capitalised form, and join back with spaces.
+@hint truncate: keep `max - 3` characters, leaving room for the three dots.
+@check titleCase works :: titleCase("hello WORLD of code") === "Hello World Of Code" && titleCase("a") === "A"
+@check countVowels("Programming") is 3 :: countVowels("Programming") === 3 && countVowels("AEIOU xyz") === 5 && countVowels("") === 0
+@check truncate shortens long strings to exactly max :: truncate("Hello world", 8) === "Hello..." && truncate("abcdefghij", 6).length === 6
+@check truncate leaves short strings alone :: truncate("Hi", 8) === "Hi" && truncate("12345678", 8) === "12345678"
+
+## LESSON ch-bughunt | code | Challenge: bug hunt
+Reading and fixing other people’s code is a huge part of real programming, and of teaching. This function is meant to return statistics about a list of numbers, but it has **four bugs**. There are no syntax errors this time: it runs, but gives wrong answers.
+
+Use the debugging method: run it, compare the output with what you expect, add `console.log` lines, and narrow down each problem.
+
+Expected for `[4, 8, 15, 16, 23, 42]`: `{ min: 4, max: 42, sum: 108, mean: 18, evens: 4 }`. For an empty array: `{ min: null, max: null, sum: 0, mean: 0, evens: 0 }`.
+@task
+Fix `stats(nums)` so every check passes. Change as little as possible: find each bug and fix just that line.
+@starter
+function stats(nums) {
+  if (nums.length === 0) {
+    return { min: null, max: null, sum: 0, mean: 0, evens: 0 };
+  }
+  let min = 0;
+  let max = nums[0];
+  let sum = 0;
+  let evens = 0;
+  for (let i = 1; i < nums.length; i++) {
+    const n = nums[i];
+    if (n < min) min = n;
+    if (n > max) max = n;
+    sum += n;
+    if (n % 2 === 1) evens++;
+  }
+  return { min, max, sum, mean: sum / nums.length - 1, evens };
+}
+
+console.log(stats([4, 8, 15, 16, 23, 42]));
+@solution
+function stats(nums) {
+  if (nums.length === 0) {
+    return { min: null, max: null, sum: 0, mean: 0, evens: 0 };
+  }
+  let min = nums[0];
+  let max = nums[0];
+  let sum = 0;
+  let evens = 0;
+  for (let i = 0; i < nums.length; i++) {
+    const n = nums[i];
+    if (n < min) min = n;
+    if (n > max) max = n;
+    sum += n;
+    if (n % 2 === 0) evens++;
+  }
+  return { min, max, sum, mean: sum / nums.length, evens };
+}
+
+console.log(stats([4, 8, 15, 16, 23, 42]));
+@hint Bug 1: `min` starts at 0, so it can never find a minimum above 0. Start it at the first item, like `max`.
+@hint Bug 2: the loop starts at `i = 1`, so the first number is never added to the sum.
+@hint Bug 3: `n % 2 === 1` counts odd numbers, not even ones. Bug 4: `sum / nums.length - 1` subtracts 1 *after* dividing (order of operations).
+@check Correct for [4, 8, 15, 16, 23, 42] :: JSON.stringify(stats([4,8,15,16,23,42])) === '{"min":4,"max":42,"sum":108,"mean":18,"evens":4}'
+@check Correct for negative numbers :: JSON.stringify(stats([-3,-1,-2])) === '{"min":-3,"max":-1,"sum":-6,"mean":-2,"evens":1}'
+@check Correct for an empty array :: JSON.stringify(stats([])) === '{"min":null,"max":null,"sum":0,"mean":0,"evens":0}'
+@check Correct for a single number :: JSON.stringify(stats([7])) === '{"min":7,"max":7,"sum":7,"mean":7,"evens":0}'
+
+## LESSON quiz-thinking | quiz | Quiz: problem solving and debugging
+@q You’re given a problem you’ve never seen. What should you do first?
+- [ ] Start typing code immediately
+- [ ] Search for the full solution online
+- [x] Make sure you understand the inputs and outputs, and work through examples by hand
+- [ ] Pick the longest possible approach
+@why Understanding and examples come first. Most “I can’t code this” moments are really “I don’t understand the problem yet”.
+
+@q What is pseudocode?
+- [ ] Broken code
+- [x] Writing the steps of a solution in plain language before writing real code
+- [ ] A special programming language
+- [ ] Code copied from the internet
+@why Pseudocode lets you solve the logic without worrying about syntax.
+
+@q What is an edge case?
+- [ ] A bug in the browser
+- [x] An unusual input at the limits, like an empty list, zero or a negative number
+- [ ] The last line of a program
+- [ ] A type of loop
+@why Edge cases are where code most often breaks, so always test them.
+
+@q Your function returns `NaN`. What’s a likely cause?
+- [ ] The function is too long
+- [x] Maths with something that isn’t a number, like `undefined` from reading past the end of an array
+- [ ] A missing semicolon
+- [ ] Using `const`
+@why `NaN` comes from impossible maths, such as `5 + undefined`. Log the values going into the calculation.
+
+@q What is rubber duck debugging?
+- [ ] A debugging tool in Chrome
+- [x] Explaining your code line by line out loud, which often reveals the bug
+- [ ] Deleting code until it works
+- [ ] Asking someone else to fix it
+@why Explaining forces you to check every assumption, and that’s usually where the bug is hiding.
+
+@q On an MDN page, what does a parameter in `[square brackets]` in the syntax mean?
+- [ ] It must be an array
+- [x] It is optional
+- [ ] It is deprecated
+- [ ] It must be a string
+@why Square brackets in documentation syntax mean you can leave that argument out.
+
+@q What is the best way to use an AI assistant while learning?
+- [ ] Paste every exercise and copy the answer
+- [x] Ask it to explain concepts and errors, or to give hints, then write the code yourself
+- [ ] Never use it
+- [ ] Use it only to write comments
+@why Explanations and hints help you learn; copied solutions skip the part that builds the skill.
+
+## LESSON teach-debugging | teach | Teach it back: how to debug
+A friend says: *“My code doesn’t work and I don’t know why.”* Explain to them, step by step, how to find the bug. Include at least one concrete technique.
+@point Says to read the error message (type and line) when there is one
+@point Recommends printing values with console.log to check assumptions
+@point Explains narrowing down where the problem starts (halving, checking midway)
+@point Mentions testing again after each single fix
+@point Mentions another technique such as rubber duck debugging, breakpoints, or making a minimal example
+@minwords 80
+@model
+*“First, don’t panic and don’t change random things. If there’s an error message, read it: it tells you what kind of problem it is and usually the line. If there’s no error but the result is wrong, the bug is somewhere you’re assuming something that isn’t true. So check: add `console.log` lines to print the values of your variables at different points. Find the first point where a value is different from what you expected. The bug is between the last correct point and that one. You can also comment out half the code to see which half causes it. Fix one thing, then run again to check. If you’re really stuck, explain the code line by line out loud to someone, even a rubber duck. You’ll often hear yourself say the mistake.”*

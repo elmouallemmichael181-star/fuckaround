@@ -23,3 +23,7 @@ Open `index.html` in any browser. It calls CoinGecko, DexScreener and Finnhub di
 Signals and risk ratings are calculated only from the numbers the page shows: recent price changes, trend versus the 7-day average, typical daily swing, market cap and, for stocks, analyst ratings, P/E, beta and the 52-week range; for DEX tokens, liquidity, age and buys versus sells. Each detail page lists the reasons. They describe the current picture, not a prediction.
 
 Market data only, not financial advice.
+
+## Also in this repo
+
+- [`learn/`](learn/): **Zero to JavaScript Teacher**, a complete beginner-to-advanced JavaScript course that runs in your browser. Open `learn/index.html`.

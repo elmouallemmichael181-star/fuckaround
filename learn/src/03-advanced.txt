@@ -1,0 +1,2570 @@
+# STAGE intermediate | Stage 8 · Intermediate JavaScript
+goal: Use closures, higher-order functions, classes, error handling, Map/Set and regular expressions.
+
+You now know the fundamentals. This stage covers the ideas that separate someone who can write small scripts from someone who can build and understand real applications. They show up in every job interview and every serious codebase.
+
+@link javascript.info: Closures (variable scope) | https://javascript.info/closure
+@link javascript.info: Classes | https://javascript.info/classes
+@link javascript.info: Error handling, try...catch | https://javascript.info/try-catch
+@link javascript.info: Map and Set | https://javascript.info/map-set
+@link javascript.info: Regular expressions | https://javascript.info/regular-expressions
+@link Eloquent JavaScript, chapter 6: The secret life of objects | https://eloquentjavascript.net/06_object.html
+@link Eloquent JavaScript, chapter 8: Bugs and errors | https://eloquentjavascript.net/08_error.html
+@link Book: “You Don’t Know JS Yet” by Kyle Simpson (free on GitHub) | https://github.com/getify/You-Dont-Know-JS | the deep dive on scope, closures and more
+@link Search YouTube: JavaScript closures explained | https://www.youtube.com/results?search_query=javascript+closures+explained
+
+## LESSON closures | code | Closures
+A **closure** is a function that **remembers the variables from the place where it was created**, even after that place has finished running.
+
+```js
+function makeCounter() {
+  let count = 0;            // lives inside makeCounter
+  return function () {
+    count++;                // the inner function still sees count
+    return count;
+  };
+}
+
+const next = makeCounter();
+next();   // 1
+next();   // 2
+next();   // 3
+
+const other = makeCounter();
+other();  // 1: a separate, fresh count
+```
+
+Normally, a function’s local variables disappear when it returns. But here the inner function still needs `count`, so JavaScript keeps it alive. Each call to `makeCounter` creates a **new** `count`, privately owned by the function it returns.
+
+Why it’s useful:
+
+- **Private state:** nothing outside can touch `count` except through the function.
+- **Function factories:** functions that build customised functions:
+
+```js
+const makeMultiplier = factor => n => n * factor;
+const double = makeMultiplier(2);
+const triple = makeMultiplier(3);
+double(5);   // 10
+triple(5);   // 15
+```
+
+> Analogy: a closure is like a backpack. When a function is created, it packs up the variables around it and carries them wherever it goes.
+@task
+1. Write `makeCounter(start = 0)` that returns an object with methods `increment()` (adds 1 and returns the new value), `decrement()` and `value()`. The count must be private: a closure variable, not a property of the object.
+2. Write `makeMultiplier(factor)` that returns a function multiplying its input by `factor`.
+3. Write `once(fn)` that returns a function which calls `fn` the first time only; later calls return the first result without calling `fn` again.
+@starter
+function makeCounter(start = 0) {
+
+}
+
+function makeMultiplier(factor) {
+
+}
+
+function once(fn) {
+
+}
+
+const c = makeCounter(5);
+c.increment();
+console.log(c.value());   // 6
+@solution
+function makeCounter(start = 0) {
+  let count = start;
+  return {
+    increment() { count++; return count; },
+    decrement() { count--; return count; },
+    value() { return count; }
+  };
+}
+
+function makeMultiplier(factor) {
+  return n => n * factor;
+}
+
+function once(fn) {
+  let called = false;
+  let result;
+  return (...args) => {
+    if (!called) {
+      called = true;
+      result = fn(...args);
+    }
+    return result;
+  };
+}
+
+const c = makeCounter(5);
+c.increment();
+console.log(c.value());
+@hint makeCounter: `let count = start;` then return an object whose methods change and return `count`.
+@hint once: keep two closure variables, `called` and `result`. The returned function checks `called` before running `fn`.
+@check Counter counts :: (c => c.increment() === 1 && c.increment() === 2 && c.decrement() === 1 && c.value() === 1)(makeCounter())
+@check Counters are independent and start where told :: (a => { const b = makeCounter(10); a.increment(); return a.value() === 1 && b.value() === 10; })(makeCounter())
+@check The count is private (not a property of the object) :: (c => Object.values(c).every(v => typeof v === "function"))(makeCounter(3))
+@check makeMultiplier works :: makeMultiplier(3)(5) === 15 && makeMultiplier(0.5)(8) === 4
+@check once calls fn only once :: (() => { let n = 0; const f = once(x => { n++; return x * 2; }); return f(4) === 8 && f(100) === 8 && n === 1; })()
+
+## LESSON higher-order | code | Higher-order functions
+A **higher-order function** either takes a function as an argument or returns one. You’ve already used them: `map`, `filter` and `reduce` take functions, and `makeMultiplier` returns one.
+
+Writing your own higher-order functions is how you build flexible, reusable tools. For example, a function that measures how long any other function takes, or one that retries a failing operation. Your own `map` is surprisingly short:
+
+```js
+function myMap(arr, transform) {
+  const result = [];
+  for (const item of arr) {
+    result.push(transform(item));
+  }
+  return result;
+}
+
+myMap([1, 2, 3], n => n * n);   // [1, 4, 9]
+```
+
+**Composition** means chaining functions so the output of one becomes the input of the next, like an assembly line:
+
+```js
+const pipe = (...fns) => x => fns.reduce((value, fn) => fn(value), x);
+
+const clean = pipe(
+  s => s.trim(),
+  s => s.toLowerCase(),
+  s => s.replace(/\s+/g, "-")
+);
+clean("  Hello World ");   // "hello-world"
+```
+
+Writing your own versions of built-in methods is a classic way to really understand them, and a common interview exercise.
+@task
+Write these **without** using the built-in `map`, `filter` or `reduce`:
+
+1. `myFilter(arr, test)`: returns a new array of items where `test(item)` is true.
+2. `myReduce(arr, combine, start)`: works like `reduce`.
+3. `pipe(...fns)`: returns a function that passes a value through each function in order. (Here you *may* use your own `myReduce`.)
+@starter
+function myFilter(arr, test) {
+
+}
+
+function myReduce(arr, combine, start) {
+
+}
+
+function pipe(...fns) {
+
+}
+
+console.log(myFilter([1, 2, 3, 4], n => n > 2));
+console.log(myReduce([1, 2, 3], (a, b) => a + b, 0));
+const shout = pipe(s => s.toUpperCase(), s => s + "!");
+console.log(shout("hey"));
+@solution
+function myFilter(arr, test) {
+  const result = [];
+  for (const item of arr) {
+    if (test(item)) result.push(item);
+  }
+  return result;
+}
+
+function myReduce(arr, combine, start) {
+  let acc = start;
+  for (const item of arr) {
+    acc = combine(acc, item);
+  }
+  return acc;
+}
+
+function pipe(...fns) {
+  return x => myReduce(fns, (value, fn) => fn(value), x);
+}
+
+console.log(myFilter([1, 2, 3, 4], n => n > 2));
+console.log(myReduce([1, 2, 3], (a, b) => a + b, 0));
+const shout = pipe(s => s.toUpperCase(), s => s + "!");
+console.log(shout("hey"));
+@hint myFilter: loop, call `test(item)`, and push the item when it returns true.
+@hint myReduce: `let acc = start;` then for each item `acc = combine(acc, item);`
+@hint pipe returns a function: `return x => ...`. Inside, run x through each function in turn.
+@check myFilter works :: JSON.stringify(myFilter([1,2,3,4], n => n > 2)) === "[3,4]" && myFilter([], () => true).length === 0
+@check myReduce works :: myReduce([1,2,3], (a, b) => a + b, 0) === 6 && myReduce(["a","b"], (a, b) => a + b, ">") === ">ab"
+@check pipe works in order :: pipe(n => n + 1, n => n * 10)(2) === 30 && pipe()(5) === 5
+@check No built-in map/filter/reduce :: ![myFilter, myReduce, pipe].some(f => /\.(map|filter|reduce)\(/.test(String(f)))
+
+## LESSON classes | code | Classes
+When you need many objects of the same shape (many users, many bank accounts, many enemies in a game) a **class** is a blueprint for creating them:
+
+```js
+class Dog {
+  constructor(name, breed) {      // runs when you create a new Dog
+    this.name = name;
+    this.breed = breed;
+    this.tricks = [];
+  }
+
+  learn(trick) {                  // a method shared by all dogs
+    this.tricks.push(trick);
+    return this;                  // returning this allows chaining
+  }
+
+  describe() {
+    return `${this.name} the ${this.breed} knows ${this.tricks.length} tricks`;
+  }
+}
+
+const rex = new Dog("Rex", "collie");   // an instance
+rex.learn("sit").learn("roll");
+rex.describe();   // "Rex the collie knows 2 tricks"
+```
+
+- `class Dog` defines the blueprint. Class names start with a capital letter.
+- `constructor` sets up each new object; `this` is the object being created.
+- `new Dog(...)` creates an **instance**, one actual dog.
+- Methods are defined once and shared by all instances.
+
+**Getters** look like properties but run code: `get summary() { ... }` is read as `rex.summary`, without brackets.
+
+**Private fields** start with `#` and can’t be accessed from outside the class: `#pin = 1234;`. That makes it impossible for other code to break the object’s rules.
+@task
+Write a class `BankAccount`:
+
+- `constructor(owner, balance = 0)` stores `owner` and keeps the balance in a **private field** `#balance`.
+- `deposit(amount)` adds money. If amount isn’t a positive number, it **throws** an error: `throw new Error("Invalid amount")`. (Errors are covered properly in the next lesson.)
+- `withdraw(amount)` throws `"Invalid amount"` for non-positive amounts and `"Insufficient funds"` if amount is more than the balance; otherwise subtracts.
+- A getter `balance` returns the current balance.
+- Both `deposit` and `withdraw` return `this`, so calls can be chained.
+@starter
+class BankAccount {
+  // #balance;
+
+  constructor(owner, balance = 0) {
+
+  }
+
+}
+
+const acc = new BankAccount("Lee", 100);
+acc.deposit(50).withdraw(30);
+console.log(acc.owner, acc.balance);   // Lee 120
+@solution
+class BankAccount {
+  #balance;
+
+  constructor(owner, balance = 0) {
+    this.owner = owner;
+    this.#balance = balance;
+  }
+
+  deposit(amount) {
+    if (typeof amount !== "number" || amount <= 0) throw new Error("Invalid amount");
+    this.#balance += amount;
+    return this;
+  }
+
+  withdraw(amount) {
+    if (typeof amount !== "number" || amount <= 0) throw new Error("Invalid amount");
+    if (amount > this.#balance) throw new Error("Insufficient funds");
+    this.#balance -= amount;
+    return this;
+  }
+
+  get balance() {
+    return this.#balance;
+  }
+}
+
+const acc = new BankAccount("Lee", 100);
+acc.deposit(50).withdraw(30);
+console.log(acc.owner, acc.balance);
+@hint Declare the private field at the top of the class with `#balance;`, then in the constructor: `this.#balance = balance;`
+@hint `get balance() { return this.#balance; }`
+@check Creating and chaining works :: (a => { a.deposit(50).withdraw(30); return a.owner === "Lee" && a.balance === 120; })(new BankAccount("Lee", 100))
+@check Balance defaults to 0 :: new BankAccount("X").balance === 0
+@check The balance is private (not a normal property) :: !Object.keys(new BankAccount("X", 5)).includes("balance") && !JSON.stringify(new BankAccount("X", 5)).includes("5")
+@check Invalid amounts throw "Invalid amount" :: (() => { try { new BankAccount("X").deposit(-5); return false; } catch (e) { return e.message === "Invalid amount"; } })()
+@check Overdrawing throws "Insufficient funds" and changes nothing :: (() => { const a = new BankAccount("X", 10); try { a.withdraw(20); return false; } catch (e) { return e.message === "Insufficient funds" && a.balance === 10; } })()
+
+## LESSON inheritance | code | Inheritance
+A class can **extend** another class: it inherits everything and can add or change behaviour.
+
+```js
+class Animal {
+  constructor(name) {
+    this.name = name;
+  }
+  speak() {
+    return `${this.name} makes a sound`;
+  }
+}
+
+class Cat extends Animal {
+  constructor(name, indoor) {
+    super(name);            // run Animal's constructor first
+    this.indoor = indoor;
+  }
+  speak() {                 // override the parent's method
+    return `${this.name} meows`;
+  }
+}
+
+const tom = new Cat("Tom", true);
+tom.speak();               // "Tom meows"
+tom instanceof Animal      // true
+```
+
+- `extends` sets up the parent–child relationship.
+- `super(...)` calls the parent constructor. It must come before you use `this`.
+- `super.method()` calls the parent’s version of a method from inside the child.
+
+> **Use inheritance sparingly.** Deep chains of classes become hard to change. Many experienced developers prefer *composition*: building objects out of smaller pieces. A common rule of thumb: inherit only when the child truly “is a” kind of the parent.
+@task
+1. Write a class `Shape` with a constructor taking `name`, a method `area()` that returns 0, and a method `describe()` returning `"NAME with area AREA"`, with the area rounded to 2 decimals via `.toFixed(2)`.
+2. Write `Rectangle extends Shape` with `(width, height)`, name `"Rectangle"`, overriding `area()`.
+3. Write `Circle extends Shape` with `(radius)`, name `"Circle"`, area π × r² (`Math.PI`).
+4. Write `totalArea(shapes)` that returns the sum of the areas of an array of shapes.
+@starter
+class Shape {
+
+}
+
+// class Rectangle extends Shape { ... }
+
+// class Circle extends Shape { ... }
+
+function totalArea(shapes) {
+
+}
+
+console.log(new Rectangle(3, 4).describe());
+console.log(new Circle(1).describe());
+@solution
+class Shape {
+  constructor(name) {
+    this.name = name;
+  }
+  area() {
+    return 0;
+  }
+  describe() {
+    return `${this.name} with area ${this.area().toFixed(2)}`;
+  }
+}
+
+class Rectangle extends Shape {
+  constructor(width, height) {
+    super("Rectangle");
+    this.width = width;
+    this.height = height;
+  }
+  area() {
+    return this.width * this.height;
+  }
+}
+
+class Circle extends Shape {
+  constructor(radius) {
+    super("Circle");
+    this.radius = radius;
+  }
+  area() {
+    return Math.PI * this.radius ** 2;
+  }
+}
+
+function totalArea(shapes) {
+  return shapes.reduce((sum, s) => sum + s.area(), 0);
+}
+
+console.log(new Rectangle(3, 4).describe());
+console.log(new Circle(1).describe());
+@hint In the child constructor, call `super("Rectangle");` first, then store width and height.
+@hint `describe` belongs in `Shape` only. Because it calls `this.area()`, each child automatically uses its own area.
+@check Rectangle describes itself :: new Rectangle(3, 4).describe() === "Rectangle with area 12.00"
+@check Circle describes itself :: new Circle(1).describe() === "Circle with area 3.14"
+@check Both are Shapes :: new Rectangle(1, 1) instanceof Shape && new Circle(1) instanceof Shape
+@check describe is only defined once, in Shape :: !Object.getOwnPropertyNames(Rectangle.prototype).includes("describe") && !Object.getOwnPropertyNames(Circle.prototype).includes("describe")
+@check totalArea works :: Math.abs(totalArea([new Rectangle(2, 5), new Circle(1)]) - (10 + Math.PI)) < 1e-9 && totalArea([]) === 0
+
+## LESSON errors | code | Handling errors with try...catch
+Some errors are bugs you should fix. Others are **expected problems** your program must handle gracefully: a user types letters where a number belongs, a file is missing, the internet is down.
+
+`try...catch` lets you attempt something risky and recover if it fails:
+
+```js
+try {
+  const data = JSON.parse('{"broken": ');   // invalid JSON
+  console.log("This line is skipped");
+} catch (error) {
+  console.log("Could not read the data:", error.message);
+} finally {
+  console.log("This always runs");   // optional: cleanup
+}
+```
+
+If anything inside `try` throws, JavaScript jumps straight to `catch`, and the program keeps running instead of crashing.
+
+You can **throw your own errors** when something is wrong:
+
+```js
+function setAge(age) {
+  if (!Number.isInteger(age) || age < 0) {
+    throw new Error(`Invalid age: ${age}`);
+  }
+  return age;
+}
+```
+
+Good practice:
+
+- Throw early, close to the problem, with a clear message.
+- Catch where you can actually **do something** about it (show a message, use a default, retry).
+- Don’t silently swallow errors with an empty `catch {}`. That hides bugs.
+@task
+1. Write `safeParse(text, fallback = null)` that returns the parsed JSON, or `fallback` if the text isn’t valid JSON.
+2. Write `parseAge(input)` that converts a string to a whole number, and **throws** an `Error` with the message `"Age must be a whole number"` if it isn’t one, or `"Age must be between 0 and 150"` if it’s out of range.
+3. Write `ageMessage(input)` that returns `"Age: N"` on success, or `"Error: MESSAGE"` by catching the error from `parseAge`.
+@starter
+function safeParse(text, fallback = null) {
+
+}
+
+function parseAge(input) {
+
+}
+
+function ageMessage(input) {
+
+}
+
+console.log(safeParse('{"ok":true}'), safeParse("oops", {}));
+console.log(ageMessage("42"));
+console.log(ageMessage("abc"));
+console.log(ageMessage("200"));
+@solution
+function safeParse(text, fallback = null) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return fallback;
+  }
+}
+
+function parseAge(input) {
+  const age = Number(input);
+  if (!Number.isInteger(age) || input.trim() === "") {
+    throw new Error("Age must be a whole number");
+  }
+  if (age < 0 || age > 150) {
+    throw new Error("Age must be between 0 and 150");
+  }
+  return age;
+}
+
+function ageMessage(input) {
+  try {
+    return `Age: ${parseAge(input)}`;
+  } catch (error) {
+    return `Error: ${error.message}`;
+  }
+}
+
+console.log(safeParse('{"ok":true}'), safeParse("oops", {}));
+console.log(ageMessage("42"));
+console.log(ageMessage("abc"));
+console.log(ageMessage("200"));
+@hint safeParse: `try { return JSON.parse(text); } catch { return fallback; }`
+@hint parseAge: `Number.isInteger(Number(input))` is false for "abc", "4.5" and NaN. Watch out: `Number("")` is 0, so treat empty input as invalid too.
+@check safeParse parses valid JSON :: safeParse('{"a":1}').a === 1
+@check safeParse returns the fallback for bad JSON :: safeParse("nope") === null && safeParse("{", 5) === 5
+@check parseAge returns numbers :: parseAge("42") === 42 && parseAge("0") === 0
+@check parseAge throws the right messages :: ["abc", "4.5", ""].every(x => { try { parseAge(x); return false; } catch (e) { return e.message === "Age must be a whole number"; } }) && (() => { try { parseAge("-1"); return false; } catch (e) { return e.message === "Age must be between 0 and 150"; } })()
+@check ageMessage catches errors :: ageMessage("42") === "Age: 42" && ageMessage("abc") === "Error: Age must be a whole number" && ageMessage("200") === "Error: Age must be between 0 and 150"
+
+## LESSON map-set | code | Map and Set
+Two built-in collections that are better than plain objects and arrays for certain jobs.
+
+**Set**: a collection of **unique** values. Adding a duplicate does nothing.
+
+```js
+const tags = new Set(["js", "css", "js"]);
+tags.size          // 2
+tags.add("html");
+tags.has("css")    // true: very fast, even for huge sets
+tags.delete("js");
+[...tags]          // back to an array
+
+// The classic one-liner to remove duplicates:
+const unique = [...new Set([3, 1, 3, 2, 1])];   // [3, 1, 2]
+```
+
+**Map**: key–value pairs like an object, but keys can be **any type** (numbers, objects…), it remembers insertion order, and it has a `size`:
+
+```js
+const stock = new Map();
+stock.set("apples", 10);
+stock.set("pears", 4);
+stock.get("apples")        // 10
+stock.has("kiwis")         // false
+stock.size                 // 2
+for (const [fruit, qty] of stock) {
+  console.log(fruit, qty);
+}
+```
+
+Rule of thumb: use a plain object for fixed records (`{ name, age }`) and a `Map` for collections you add to and look things up in, like counters and caches.
+@task
+1. `unique(arr)`: the array with duplicates removed, keeping first-appearance order.
+2. `commonItems(a, b)`: an array of the items in both arrays, without duplicates, in the order they appear in `a`. Use a Set for fast lookups.
+3. `countBy(arr, keyFn)`: returns a **Map** from `keyFn(item)` to how many items produced that key. For example, `countBy(["apple", "avocado", "banana"], w => w[0])` gives `Map { "a" => 2, "b" => 1 }`.
+@starter
+function unique(arr) {
+
+}
+
+function commonItems(a, b) {
+
+}
+
+function countBy(arr, keyFn) {
+
+}
+
+console.log(unique([3, 1, 3, 2, 1]));
+console.log(commonItems([1, 2, 3, 4], [4, 2, 9]));
+console.log(countBy(["apple", "avocado", "banana"], w => w[0]));
+@solution
+function unique(arr) {
+  return [...new Set(arr)];
+}
+
+function commonItems(a, b) {
+  const inB = new Set(b);
+  return unique(a.filter(x => inB.has(x)));
+}
+
+function countBy(arr, keyFn) {
+  const counts = new Map();
+  for (const item of arr) {
+    const key = keyFn(item);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return counts;
+}
+
+console.log(unique([3, 1, 3, 2, 1]));
+console.log(commonItems([1, 2, 3, 4], [4, 2, 9]));
+console.log(countBy(["apple", "avocado", "banana"], w => w[0]));
+@hint `return [...new Set(arr)];`
+@hint commonItems: `const inB = new Set(b);` then filter `a` with `inB.has(x)`, and remove duplicates.
+@hint countBy: `counts.set(key, (counts.get(key) || 0) + 1);`
+@check unique([3,1,3,2,1]) gives [3,1,2] :: JSON.stringify(unique([3,1,3,2,1])) === "[3,1,2]"
+@check commonItems works :: JSON.stringify(commonItems([1,2,3,4,2], [4,2,9])) === "[2,4]"
+@check countBy returns a Map :: countBy([], x => x) instanceof Map
+@check countBy counts correctly :: (m => m.get("a") === 2 && m.get("b") === 1 && m.size === 2)(countBy(["apple","avocado","banana"], w => w[0]))
+@check countBy works with number keys :: countBy([1, 2, 3, 4, 5], n => n % 2).get(1) === 3
+
+## LESSON regex | code | Regular expressions
+A **regular expression** (regex) is a pattern for finding text. It’s written between slashes:
+
+```js
+/cat/.test("concatenate")          // true: contains "cat"
+"2024-05-17".match(/\d+/g)         // ["2024", "05", "17"]
+"a  b   c".replace(/\s+/g, " ")    // "a b c"
+```
+
+The most useful pieces:
+
+| Pattern | Matches |
+|---|---|
+| `\d` | a digit |
+| `\w` | a letter, digit or underscore |
+| `\s` | whitespace (space, tab, newline) |
+| `.` | any character |
+| `[abc]` | a, b or c |
+| `[^abc]` | anything except a, b or c |
+| `+` | one or more of the previous item |
+| `*` | zero or more |
+| `?` | optional (zero or one) |
+| `{3}` | exactly 3 |
+| `^` / `$` | start / end of the text |
+
+Flags after the closing slash: `g` finds **all** matches, `i` ignores case.
+
+```js
+/^\d{5}$/.test("90210")      // true: exactly five digits, nothing else
+/^hello/i.test("Hello you")  // true
+```
+
+Regex is powerful but hard to read. Use it for patterns, not for everything, and test it on several inputs. Sites like regex101.com explain a pattern piece by piece.
+@task
+1. `extractNumbers(text)`: an array of all whole numbers in the text, as **numbers**. `"I have 3 cats and 12 fish"` gives `[3, 12]`. Return `[]` if there are none.
+2. `slugify(title)`: lowercase, remove anything that isn’t a letter, digit, space or hyphen, then turn runs of spaces into a single `-`, and trim. `"  Hello, World! JS 101 "` gives `"hello-world-js-101"`.
+3. `isValidPostcode(code)`: true for exactly 2 uppercase letters, a space, then 3 digits, like `"AB 123"`.
+@starter
+function extractNumbers(text) {
+
+}
+
+function slugify(title) {
+
+}
+
+function isValidPostcode(code) {
+
+}
+
+console.log(extractNumbers("I have 3 cats and 12 fish"));
+console.log(slugify("  Hello, World! JS 101 "));
+console.log(isValidPostcode("AB 123"));
+@solution
+function extractNumbers(text) {
+  return (text.match(/\d+/g) || []).map(Number);
+}
+
+function slugify(title) {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+}
+
+function isValidPostcode(code) {
+  return /^[A-Z]{2} \d{3}$/.test(code);
+}
+
+console.log(extractNumbers("I have 3 cats and 12 fish"));
+console.log(slugify("  Hello, World! JS 101 "));
+console.log(isValidPostcode("AB 123"));
+@hint extractNumbers: `text.match(/\d+/g)` returns an array of strings, or `null` if nothing matched, so use `|| []`, then `.map(Number)`.
+@hint isValidPostcode: `/^[A-Z]{2} \d{3}$/`. Without `^` and `$`, “xAB 1234” would also match.
+@check extractNumbers works :: JSON.stringify(extractNumbers("I have 3 cats and 12 fish")) === "[3,12]" && JSON.stringify(extractNumbers("none")) === "[]"
+@check slugify works :: slugify("  Hello, World! JS 101 ") === "hello-world-js-101" && slugify("Already-good") === "already-good"
+@check isValidPostcode accepts valid codes :: isValidPostcode("AB 123") && isValidPostcode("ZZ 000")
+@check isValidPostcode rejects invalid ones :: !["ab 123", "AB123", "ABC 123", "AB 1234", "xAB 123", "A1 123"].some(isValidPostcode)
+
+## LESSON modules-tools | read | How real projects are organised
+So far all your code has lived in one file. Real applications have hundreds of files. Here’s how that works.
+
+### Modules
+A **module** is a file that shares some things and keeps the rest private:
+
+```js
+// math.js
+export function add(a, b) { return a + b; }
+export const PI = 3.14159;
+function helper() { }      // not exported: private to this file
+
+// app.js
+import { add, PI } from "./math.js";
+console.log(add(2, PI));
+```
+
+Each module has its own scope, so variables don’t leak between files. You can also `export default` one main thing per file.
+
+### Node.js
+**Node.js** runs JavaScript outside the browser: on your computer or a server. It’s how JavaScript is used for back-end development, command-line tools and build systems. You run a file with `node app.js` in a terminal.
+
+### npm: packages
+**npm** is the world’s largest library of reusable code. Instead of writing everything yourself, you install **packages**:
+
+```text
+npm init -y            creates package.json (describes your project)
+npm install dayjs      downloads a date library into node_modules/
+```
+
+`package.json` lists your project’s dependencies so anyone can install them with `npm install`.
+
+### Frameworks
+Big websites are usually built with a **framework** or library, such as **React**, **Vue**, **Svelte** or **Angular** in the browser, or **Express** on the server. They’re all just JavaScript, so everything you’re learning applies directly. Learn the language well first; frameworks come and go, the language stays.
+
+### TypeScript
+**TypeScript** is JavaScript with type annotations (`function add(a: number, b: number)`). It catches many bugs before the code runs, and most professional teams use it. It’s a natural next step after this course.
+
+## LESSON quiz-intermediate | quiz | Quiz: intermediate JavaScript
+@q What does this print?
+```js
+function make() {
+  let n = 0;
+  return () => ++n;
+}
+const a = make();
+const b = make();
+a(); a();
+console.log(b());
+```
+- [ ] 3
+- [ ] 2
+- [x] 1
+- [ ] 0
+@why Each call to `make` creates its own `n`. `b` has a fresh counter, so its first call returns 1.
+
+@q What is a closure?
+- [ ] A function with no parameters
+- [x] A function that remembers the variables from where it was created
+- [ ] A way to close the browser
+- [ ] A class method
+@why The inner function keeps access to its outer variables even after the outer function has returned.
+
+@q In a class, what does `constructor` do?
+- [ ] Deletes objects
+- [x] Sets up each new instance when you call `new`
+- [ ] Defines a static value
+- [ ] Imports other classes
+@why The constructor runs once for each `new ClassName(...)` and usually stores initial values on `this`.
+
+@q In a child class constructor, what must happen before using `this`?
+- [ ] Nothing
+- [x] Calling `super(...)`
+- [ ] Calling `this.init()`
+- [ ] Returning an object
+@why The parent constructor must run first to set up the object; using `this` before `super()` throws an error.
+
+@q What happens to the code after a line that throws inside a `try` block?
+- [ ] It runs normally
+- [x] It is skipped; execution jumps to `catch`
+- [ ] The whole program stops
+- [ ] It runs after `catch`
+@why A thrown error immediately transfers control to the nearest `catch`.
+
+@q What is `[...new Set([1, 1, 2, 3, 3])]`?
+- [ ] [1, 1, 2, 3, 3]
+- [x] [1, 2, 3]
+- [ ] 3
+- [ ] {1, 2, 3}
+@why A Set keeps only unique values; spreading it gives an array.
+
+@q Which regex matches a string made of exactly 4 digits and nothing else?
+- [ ] `/\d4/`
+- [ ] `/\d{4}/`
+- [x] `/^\d{4}$/`
+- [ ] `/[0-4]/`
+@why Without `^` and `$`, `/\d{4}/` would also match "12345" or "ab1234".
+
+@q What is TypeScript?
+- [ ] A different language unrelated to JavaScript
+- [x] JavaScript with type annotations that catch errors before the code runs
+- [ ] A JavaScript framework like React
+- [ ] An old version of JavaScript
+@why TypeScript is a superset of JavaScript: all JavaScript is valid TypeScript, plus optional types.
+
+## LESSON teach-closures | teach | Teach it back: closures
+Closures are one of the concepts people find hardest, and one of the most common interview questions. Explain what a closure is, with a code example, an analogy, and a real use.
+@point Defines a closure as a function that remembers variables from where it was created
+@point Explains that those variables survive after the outer function has returned
+@point Includes a code example (like a counter)
+@point Explains that each call to the outer function creates separate, private variables
+@point Gives a practical use (private state, function factories, once, etc.)
+@minwords 90
+@model
+*“Normally, when a function finishes, its local variables are thrown away. But if that function creates and returns another function that uses those variables, JavaScript keeps them alive for the inner function. That pairing of a function and the variables it remembers is a closure. Example: `function makeCounter() { let count = 0; return () => ++count; }`. When I call `const next = makeCounter()`, makeCounter is finished, but `next()` still sees `count`, giving 1, then 2, then 3. If I call makeCounter again, I get a brand new `count`, completely separate. It’s like the function carrying a backpack with the variables it needs. The big use is privacy: nobody outside can change `count` except through the function. It’s also how you build function factories, like `makeMultiplier(2)` returning a doubling function.”*
+
+# STAGE async | Stage 9 · Asynchronous JavaScript
+goal: Understand the event loop, promises and async/await, and work with data from the internet.
+
+Some things take time: downloading data, waiting for a timer, reading a file. JavaScript doesn’t freeze while it waits; it carries on and comes back later. This is **asynchronous** programming. It confuses almost everyone at first, so take this stage slowly.
+
+@link javascript.info: Promises, async/await (whole chapter) | https://javascript.info/async
+@link MDN: Using promises | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises
+@link MDN: Using the Fetch API | https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+@link Eloquent JavaScript, chapter 11: Asynchronous programming | https://eloquentjavascript.net/11_async.html
+@link Talk: “What the heck is the event loop anyway?” by Philip Roberts (JSConf EU) | https://www.youtube.com/results?search_query=philip+roberts+what+the+heck+is+the+event+loop+anyway | the most famous explanation; watch this one
+@link Search YouTube: JavaScript promises and async await explained | https://www.youtube.com/results?search_query=javascript+promises+async+await+explained
+
+## LESSON sync-async | read | Waiting without freezing
+JavaScript runs **one thing at a time** (it’s *single-threaded*). If it stopped and waited for every slow operation, a web page would freeze every time it downloaded something.
+
+Instead, slow operations are **started**, and JavaScript is told what to do **when they finish**. Meanwhile, it keeps running other code.
+
+**Restaurant analogy:** a waiter (JavaScript) takes your order to the kitchen (a slow operation) and, instead of standing there until it’s cooked, serves other tables. When the kitchen rings the bell, the waiter brings your food. One waiter, many tables, nobody blocked.
+
+`setTimeout` is the simplest asynchronous operation: “run this function after N milliseconds”.
+
+```js
+console.log("1: order placed");
+setTimeout(() => {
+  console.log("3: food is ready");
+}, 1000);
+console.log("2: serving other tables");
+```
+
+Output: 1, 2, then 3 a second later. The line *below* `setTimeout` runs first, because `setTimeout` only *schedules* the function.
+
+Even `setTimeout(fn, 0)` runs **after** the current code finishes. The **event loop** works like this: JavaScript finishes everything it’s currently doing, then picks up the next waiting task from the queue. Watch Philip Roberts’ talk (linked on the stage page) for a brilliant visual explanation.
+
+Run the example and predict the order of the output before you look.
+@try
+console.log("A");
+setTimeout(() => console.log("B (after 300ms)"), 300);
+setTimeout(() => console.log("C (after 0ms)"), 0);
+Promise.resolve().then(() => console.log("D (promise)"));
+console.log("E");
+// Order: A, E, D, C, B
+// Synchronous code first, then promise callbacks, then timers.
+
+## LESSON promises | code | Promises
+A **promise** is an object representing a value that isn’t available **yet**, like an order ticket at a café. The ticket isn’t your coffee, but it promises you’ll get either coffee or an explanation of what went wrong.
+
+A promise is in one of three states:
+
+- **pending**: still waiting
+- **fulfilled** (resolved): it worked, and here’s the value
+- **rejected**: it failed, and here’s the error
+
+You react to it with `.then()` for success and `.catch()` for failure:
+
+```js
+getUser(42)                         // returns a promise
+  .then(user => {
+    console.log(user.name);
+    return getOrders(user.id);      // return another promise to chain
+  })
+  .then(orders => console.log(orders.length))
+  .catch(error => console.log("Something failed:", error.message))
+  .finally(() => console.log("Done either way"));
+```
+
+Each `.then` returns a new promise, so steps chain neatly. One `.catch` at the end handles a failure at **any** step.
+
+Creating your own promise (less common, but it shows how they work):
+
+```js
+function wait(ms) {
+  return new Promise(resolve => {
+    setTimeout(resolve, ms);   // call resolve when the time is up
+  });
+}
+
+wait(500).then(() => console.log("half a second later"));
+```
+
+`new Promise((resolve, reject) => { ... })`: call `resolve(value)` on success or `reject(error)` on failure.
+@task
+The editor includes a fake “server” function, `fetchUser(id)`, that returns a promise. It resolves after a short delay for ids 1–3 and rejects for anything else.
+
+1. Write `wait(ms)` that returns a promise resolving after `ms` milliseconds.
+2. Write `getUserName(id)` that returns a promise of the user’s **name**, using `.then`.
+3. Write `getUserNameSafe(id)` that returns a promise of the name, or of `"Unknown user"` if fetching fails, using `.catch`.
+@starter
+// A pretend server. Don't change this part.
+const users = { 1: { name: "Ada" }, 2: { name: "Linus" }, 3: { name: "Grace" } };
+function fetchUser(id) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (users[id]) resolve(users[id]);
+      else reject(new Error("User not found"));
+    }, 50);
+  });
+}
+
+function wait(ms) {
+
+}
+
+function getUserName(id) {
+
+}
+
+function getUserNameSafe(id) {
+
+}
+
+getUserName(1).then(name => console.log(name));
+getUserNameSafe(99).then(name => console.log(name));
+@solution
+// A pretend server. Don't change this part.
+const users = { 1: { name: "Ada" }, 2: { name: "Linus" }, 3: { name: "Grace" } };
+function fetchUser(id) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (users[id]) resolve(users[id]);
+      else reject(new Error("User not found"));
+    }, 50);
+  });
+}
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function getUserName(id) {
+  return fetchUser(id).then(user => user.name);
+}
+
+function getUserNameSafe(id) {
+  return getUserName(id).catch(() => "Unknown user");
+}
+
+getUserName(1).then(name => console.log(name));
+getUserNameSafe(99).then(name => console.log(name));
+@hint `return new Promise(resolve => setTimeout(resolve, ms));`
+@hint getUserName: `return fetchUser(id).then(user => user.name);` Don’t forget the `return`, so the caller gets the promise.
+@hint getUserNameSafe: add `.catch(() => "Unknown user")` to the end of a chain.
+@check wait returns a promise :: wait(1) instanceof Promise
+@check wait actually waits :: (async () => { const t = Date.now(); await wait(120); return Date.now() - t >= 100; })()
+@check getUserName(2) resolves to "Linus" :: (async () => (await getUserName(2)) === "Linus")()
+@check getUserName rejects for unknown ids :: getUserName(99).then(() => false, e => e.message === "User not found")
+@check getUserNameSafe returns "Unknown user" on failure :: (async () => (await getUserNameSafe(99)) === "Unknown user" && (await getUserNameSafe(3)) === "Grace")()
+
+## LESSON async-await | code | async and await
+`async`/`await` is a nicer way to write promise code. It reads like normal top-to-bottom code:
+
+```js
+async function showOrders(id) {
+  try {
+    const user = await getUser(id);          // pause here until it resolves
+    const orders = await getOrders(user.id);
+    console.log(`${user.name} has ${orders.length} orders`);
+  } catch (error) {
+    console.log("Failed:", error.message);   // catches rejections
+  }
+}
+```
+
+- `async` before a function makes it **always return a promise**.
+- `await` **pauses that function** until the promise settles, then gives you its value. The rest of the program keeps running in the meantime; only this function waits.
+- Use normal `try...catch` for errors.
+- `await` only works inside `async` functions (and at the top level of modules).
+
+This is the same as the `.then` chain from the previous lesson, just easier to read. Most modern code uses `async`/`await`.
+
+> A common mistake is forgetting `await`: `const user = getUser(1);` gives you the promise (the ticket), not the user (the coffee).
+@task
+Using the same fake server (now with `fetchOrders` too), write with `async`/`await`:
+
+1. `orderSummary(id)`: returns `"NAME has N orders"`.
+2. `orderSummarySafe(id)`: the same, but returns `"Error: MESSAGE"` if anything fails.
+3. `totalSpent(id)`: the sum of `amount` across the user’s orders.
+@starter
+// A pretend server. Don't change this part.
+const db = {
+  users: { 1: { id: 1, name: "Ada" }, 2: { id: 2, name: "Linus" } },
+  orders: { 1: [{ amount: 20 }, { amount: 35 }], 2: [] }
+};
+const delay = (ms, value, fail) => new Promise((res, rej) => setTimeout(() => fail ? rej(new Error(fail)) : res(value), ms));
+const fetchUser = id => db.users[id] ? delay(40, db.users[id]) : delay(40, null, "User not found");
+const fetchOrders = userId => delay(40, db.orders[userId] || []);
+
+async function orderSummary(id) {
+
+}
+
+async function orderSummarySafe(id) {
+
+}
+
+async function totalSpent(id) {
+
+}
+
+console.log(await orderSummary(1));
+console.log(await orderSummarySafe(7));
+console.log(await totalSpent(1));
+@solution
+// A pretend server. Don't change this part.
+const db = {
+  users: { 1: { id: 1, name: "Ada" }, 2: { id: 2, name: "Linus" } },
+  orders: { 1: [{ amount: 20 }, { amount: 35 }], 2: [] }
+};
+const delay = (ms, value, fail) => new Promise((res, rej) => setTimeout(() => fail ? rej(new Error(fail)) : res(value), ms));
+const fetchUser = id => db.users[id] ? delay(40, db.users[id]) : delay(40, null, "User not found");
+const fetchOrders = userId => delay(40, db.orders[userId] || []);
+
+async function orderSummary(id) {
+  const user = await fetchUser(id);
+  const orders = await fetchOrders(user.id);
+  return `${user.name} has ${orders.length} orders`;
+}
+
+async function orderSummarySafe(id) {
+  try {
+    return await orderSummary(id);
+  } catch (error) {
+    return `Error: ${error.message}`;
+  }
+}
+
+async function totalSpent(id) {
+  const orders = await fetchOrders(id);
+  return orders.reduce((sum, o) => sum + o.amount, 0);
+}
+
+console.log(await orderSummary(1));
+console.log(await orderSummarySafe(7));
+console.log(await totalSpent(1));
+@hint `const user = await fetchUser(id);` then `const orders = await fetchOrders(user.id);`
+@hint orderSummarySafe: wrap `return await orderSummary(id);` in `try`, and return the error message in `catch`. (Without `await` there, the error would escape the try.)
+@check orderSummary(1) is "Ada has 2 orders" :: (async () => (await orderSummary(1)) === "Ada has 2 orders" && (await orderSummary(2)) === "Linus has 0 orders")()
+@check orderSummary uses await :: /await/.test(String(orderSummary))
+@check orderSummarySafe handles errors :: (async () => (await orderSummarySafe(7)) === "Error: User not found")()
+@check totalSpent(1) is 55 :: (async () => (await totalSpent(1)) === 55 && (await totalSpent(2)) === 0)()
+
+## LESSON promise-all | code | Doing things in parallel
+`await` one after another runs operations **in sequence**: the second doesn’t start until the first finishes. When the operations don’t depend on each other, that wastes time.
+
+`Promise.all` starts them **all at once** and waits until every one is finished:
+
+```js
+// Sequential: about 3 seconds if each takes 1 second
+const a = await load("a");
+const b = await load("b");
+const c = await load("c");
+
+// Parallel: about 1 second
+const [a, b, c] = await Promise.all([load("a"), load("b"), load("c")]);
+```
+
+`Promise.all` takes an array of promises and gives you a promise of an array of results, in the same order. If **any** of them fails, the whole thing rejects.
+
+Related tools:
+
+- `Promise.allSettled([...])` waits for all and tells you which succeeded and which failed, without rejecting.
+- `Promise.race([...])` settles as soon as the **first** one does. That’s useful for timeouts.
+- `Promise.any([...])` gives the first one that **succeeds**.
+@task
+1. `loadAll(ids)`: fetches every user **in parallel** and returns an array of their names. With 5 ids and a 100ms delay each, it must take well under 500ms.
+2. `withTimeout(promise, ms)`: returns a promise that resolves like `promise`, but rejects with `new Error("Timed out")` if it takes longer than `ms`. Use `Promise.race`.
+@starter
+const names = ["Ada", "Linus", "Grace", "Alan", "Margaret"];
+const fetchUser = id => new Promise(res => setTimeout(() => res({ id, name: names[id] }), 100));
+
+async function loadAll(ids) {
+
+}
+
+function withTimeout(promise, ms) {
+
+}
+
+console.log(await loadAll([0, 1, 2, 3, 4]));
+@solution
+const names = ["Ada", "Linus", "Grace", "Alan", "Margaret"];
+const fetchUser = id => new Promise(res => setTimeout(() => res({ id, name: names[id] }), 100));
+
+async function loadAll(ids) {
+  const users = await Promise.all(ids.map(id => fetchUser(id)));
+  return users.map(u => u.name);
+}
+
+function withTimeout(promise, ms) {
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Timed out")), ms));
+  return Promise.race([promise, timeout]);
+}
+
+console.log(await loadAll([0, 1, 2, 3, 4]));
+@hint loadAll: `ids.map(id => fetchUser(id))` gives an array of promises. Pass it to `Promise.all` and await the result.
+@hint withTimeout: create a second promise that rejects after `ms`, then `return Promise.race([promise, timeout]);`
+@check loadAll returns the names in order :: (async () => JSON.stringify(await loadAll([2, 0])) === '["Grace","Ada"]')()
+@check loadAll runs in parallel (5 users in under 300ms) :: (async () => { const t = Date.now(); await loadAll([0,1,2,3,4]); return Date.now() - t < 300; })()
+@check withTimeout passes through fast results :: (async () => (await withTimeout(Promise.resolve(7), 100)) === 7)()
+@check withTimeout rejects slow ones with "Timed out" :: withTimeout(new Promise(r => setTimeout(r, 300)), 50).then(() => false, e => e.message === "Timed out")
+
+## LESSON fetch-apis | read | Getting data from the internet
+An **API** (Application Programming Interface) is a way for programs to talk to each other. Web APIs let your code ask a server for data, such as weather, prices or maps, usually answered in **JSON**.
+
+The browser’s `fetch` function makes an HTTP request and returns a promise:
+
+```js
+async function getWeather(city) {
+  const response = await fetch(`https://api.example.com/weather?city=${city}`);
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+  const data = await response.json();   // parse the JSON body (also async)
+  return data.temperature;
+}
+```
+
+Two `await`s: one for the response to arrive, one to read and parse its body.
+
+**HTTP basics:**
+
+- A **URL** says where to send the request. The part after `?` holds **query parameters**: `?city=Paris&units=metric`.
+- The **method** says what you want: `GET` (read, the default), `POST` (create), `PUT`/`PATCH` (update), `DELETE`.
+- The **status code** says how it went: `200` OK, `201` created, `404` not found, `401`/`403` not allowed, `500` server error.
+- `fetch` only rejects on network failure. A 404 still “succeeds”, so **always check `response.ok`**.
+
+Sending data:
+
+```js
+await fetch("https://api.example.com/notes", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ text: "Buy milk" })
+});
+```
+
+**Try it for real:** open your browser’s DevTools console (F12, then the Console tab) on any page and paste:
+
+```js
+const r = await fetch("https://api.github.com/users/octocat");
+const user = await r.json();
+console.log(user.name, user.public_repos);
+```
+
+Many APIs need a free **API key** to identify you. Never put secret keys in code that others can see, such as public websites or GitHub repositories.
+
+## LESSON quiz-async | quiz | Quiz: asynchronous JavaScript
+@q What is the output order?
+```js
+console.log("1");
+setTimeout(() => console.log("2"), 0);
+console.log("3");
+```
+- [ ] 1, 2, 3
+- [x] 1, 3, 2
+- [ ] 2, 1, 3
+- [ ] 3, 2, 1
+@why `setTimeout` schedules the callback for later, even with 0ms. Synchronous code always finishes first.
+
+@q What are the three states of a promise?
+- [ ] start, middle, end
+- [x] pending, fulfilled, rejected
+- [ ] waiting, loading, done
+- [ ] true, false, null
+@why A promise starts pending, then settles as either fulfilled (with a value) or rejected (with an error).
+
+@q `const user = getUser(1);` where `getUser` is async. What is `user`?
+- [ ] The user object
+- [x] A promise
+- [ ] undefined
+- [ ] An error
+@why Async functions always return a promise. You need `await getUser(1)` (inside an async function) to get the value.
+
+@q How do you handle errors when using `await`?
+- [ ] You can’t
+- [x] Wrap it in `try...catch`
+- [ ] Use `if (error)`
+- [ ] Add `.error()` after await
+@why A rejected promise makes `await` throw, so a normal `try...catch` catches it.
+
+@q You need three independent pieces of data. What’s fastest?
+- [ ] Three `await`s one after another
+- [x] `await Promise.all([a(), b(), c()])`
+- [ ] Three `setTimeout`s
+- [ ] It makes no difference
+@why `Promise.all` runs them at the same time; sequential awaits make each one wait for the previous.
+
+@q `fetch` returns a response with status 404. Does the promise reject?
+- [ ] Yes
+- [x] No. It resolves, so you must check `response.ok` yourself
+- [ ] Only for POST requests
+- [ ] It throws a SyntaxError
+@why `fetch` only rejects on network failures. HTTP error statuses still resolve normally.
+
+@q What does the event loop do?
+- [ ] Runs loops faster
+- [x] When the current code finishes, it takes the next waiting task (like a timer callback) and runs it
+- [ ] Runs several pieces of JavaScript at the same instant
+- [ ] Repeats your code forever
+@why JavaScript is single-threaded; the event loop is what lets it handle many waiting tasks one at a time without blocking.
+
+## LESSON teach-async | teach | Teach it back: async code
+Explain why JavaScript needs asynchronous code, what a promise is, and how `async`/`await` makes it easier. Use the restaurant (or your own) analogy.
+@point Explains that JavaScript does one thing at a time and mustn’t freeze while waiting
+@point Explains a promise as a placeholder for a future value, with pending, fulfilled and rejected states
+@point Explains that `await` pauses only that async function until the promise settles
+@point Mentions error handling (`.catch` or try/catch)
+@point Uses an analogy
+@minwords 90
+@model
+*“JavaScript has one ‘waiter’: it can only do one thing at a time. Some things are slow, like downloading data. If it stood still waiting, the whole page would freeze. So instead it starts the slow job, carries on with other work, and comes back when the job is done. A promise is like the buzzer a café gives you: it isn’t your coffee yet, but it will eventually either buzz with your coffee (fulfilled) or tell you they’ve run out (rejected). Until then it’s pending. You can say what to do when it buzzes with `.then()`, and handle problems with `.catch()`. `async`/`await` is a friendlier way to write that: inside an async function, `const coffee = await order()` pauses just that function until the buzzer goes, while everything else keeps running. Errors are caught with a normal try/catch.”*
+
+# STAGE algorithms | Stage 10 · Algorithms and data structures
+goal: Reason about efficiency and implement recursion, searching, sorting and classic data structures.
+
+An **algorithm** is a step-by-step method for solving a problem. A **data structure** is a way of organising data so certain operations are fast. These ideas are the core of computer science, the basis of technical interviews, and what lets you write code that stays fast with a million items instead of ten.
+
+@link Book: “Grokking Algorithms” by Aditya Bhargava | https://www.manning.com/books/grokking-algorithms-second-edition | the friendliest illustrated introduction
+@link VisuAlgo: watch algorithms run step by step | https://visualgo.net/en
+@link javascript.info: Recursion and stack | https://javascript.info/recursion
+@link freeCodeCamp: algorithms and data structures | https://www.freecodecamp.org/learn
+@link NeetCode: curated interview problems with video solutions | https://neetcode.io
+@link Search YouTube: Big O notation explained simply | https://www.youtube.com/results?search_query=big+o+notation+explained+simply
+@link Search YouTube: sorting algorithms visualised | https://www.youtube.com/results?search_query=sorting+algorithms+visualized
+
+## LESSON big-o | read | How fast is your code? (Big O)
+Two programs can give the same answer, but one finishes instantly and the other takes hours. **Big O notation** describes **how the running time grows as the input gets bigger**. It isn’t about exact seconds; it’s about the shape of the growth.
+
+| Notation | Name | Example | 1,000 items → steps |
+|---|---|---|---|
+| O(1) | constant | reading `arr[5]`, `set.has(x)` | 1 |
+| O(log n) | logarithmic | binary search | about 10 |
+| O(n) | linear | one loop over the array | 1,000 |
+| O(n log n) | linearithmic | good sorting (merge sort) | about 10,000 |
+| O(n²) | quadratic | a loop inside a loop | 1,000,000 |
+
+How to estimate it:
+
+- One loop over the input: **O(n)**.
+- A loop inside a loop over the same input: **O(n²)**.
+- Halving the problem each step: **O(log n)**.
+- Hidden loops count too! `arr.includes(x)` inside a loop is a loop inside a loop.
+
+```js
+// O(n²): for every item, includes() scans the whole other array
+const common = a.filter(x => b.includes(x));
+
+// O(n): a Set lookup is O(1)
+const inB = new Set(b);
+const common2 = a.filter(x => inB.has(x));
+```
+
+With 100,000 items each, the first version does around 10 billion steps; the second does about 200,000.
+
+> Don’t optimise everything. For small inputs, the clearest code wins. But knowing *why* something is slow lets you fix it when it matters, and it’s what interviewers look for.
+
+## LESSON recursion | code | Recursion
+A **recursive** function is one that **calls itself** to solve a smaller version of the same problem.
+
+```js
+function countdown(n) {
+  if (n === 0) {               // base case: stop here
+    console.log("Liftoff!");
+    return;
+  }
+  console.log(n);
+  countdown(n - 1);            // recursive case: a smaller problem
+}
+```
+
+Every recursive function needs:
+
+1. A **base case**: the simplest input, answered directly without recursion.
+2. A **recursive case** that moves **towards** the base case.
+
+Without a base case, it calls itself forever until JavaScript gives up with *“Maximum call stack size exceeded”*.
+
+Think of Russian nesting dolls: to count the dolls, open one, and count the dolls inside it (the same problem, smaller) plus one. The smallest doll, which doesn’t open, is the base case.
+
+```js
+function sum(arr) {
+  if (arr.length === 0) return 0;          // base case
+  return arr[0] + sum(arr.slice(1));       // first item + sum of the rest
+}
+```
+
+Recursion shines for problems that are naturally nested: folders inside folders, comments with replies, family trees, and many sorting and searching algorithms.
+@task
+Write each of these **recursively** (no loops):
+
+1. `factorial(n)`: n × (n−1) × … × 1, with `factorial(0)` being 1.
+2. `power(base, exp)`: base to the power exp, for whole numbers `exp >= 0`.
+3. `flatten(arr)`: turns nested arrays into one flat array. `[1, [2, [3, 4]], 5]` gives `[1, 2, 3, 4, 5]`. (`Array.isArray(x)` checks whether something is an array.)
+4. `countFiles(folder)`: a folder is `{ files: [...], folders: [...] }`. Return the total number of files including all subfolders.
+@starter
+function factorial(n) {
+
+}
+
+function power(base, exp) {
+
+}
+
+function flatten(arr) {
+
+}
+
+function countFiles(folder) {
+
+}
+
+console.log(factorial(5), power(2, 10));
+console.log(flatten([1, [2, [3, 4]], 5]));
+@solution
+function factorial(n) {
+  if (n <= 1) return 1;
+  return n * factorial(n - 1);
+}
+
+function power(base, exp) {
+  if (exp === 0) return 1;
+  return base * power(base, exp - 1);
+}
+
+function flatten(arr) {
+  let result = [];
+  arr.forEach(item => {
+    if (Array.isArray(item)) result = result.concat(flatten(item));
+    else result.push(item);
+  });
+  return result;
+}
+
+function countFiles(folder) {
+  return folder.files.length + folder.folders.reduce((sum, sub) => sum + countFiles(sub), 0);
+}
+
+console.log(factorial(5), power(2, 10));
+console.log(flatten([1, [2, [3, 4]], 5]));
+@hint factorial: the base case is `n <= 1` returns 1; otherwise `return n * factorial(n - 1);`
+@hint flatten: go through the items. If an item is an array, flatten **it** (recursion) and add those results; otherwise add the item.
+@hint countFiles: the files directly in this folder, plus `countFiles(sub)` for each subfolder.
+@check factorial works :: factorial(5) === 120 && factorial(0) === 1 && factorial(1) === 1
+@check power works :: power(2, 10) === 1024 && power(5, 0) === 1 && power(3, 3) === 27
+@check flatten works for deep nesting :: JSON.stringify(flatten([1,[2,[3,[4,[5]]]],6])) === "[1,2,3,4,5,6]" && flatten([]).length === 0
+@check countFiles works :: countFiles({ files: ["a","b"], folders: [{ files: ["c"], folders: [{ files: ["d","e"], folders: [] }] }, { files: [], folders: [] }] }) === 5
+@check factorial and power are recursive (no loops) :: [factorial, power].every(f => !/\b(for|while)\b/.test(String(f)) && String(f).split(f.name).length > 2)
+
+## LESSON searching | code | Linear and binary search
+**Linear search** checks every item, one by one: **O(n)**. Simple, and it works on any list.
+
+**Binary search** works on a **sorted** list and is dramatically faster: **O(log n)**. It’s how you look up a word in a paper dictionary:
+
+1. Look at the middle item.
+2. If it’s the target, done.
+3. If the target is smaller, throw away the right half; if bigger, throw away the left half.
+4. Repeat on the half that’s left.
+
+Each step halves the remaining items. A million items takes at most about **20 steps**; a billion takes about 30.
+
+```text
+Find 23 in [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]
+low=0 high=9 → middle index 4 (16): 23 is bigger → low=5
+low=5 high=9 → middle index 7 (56): 23 is smaller → high=6
+low=5 high=6 → middle index 5 (23): found!
+```
+
+Keep two markers, `low` and `high`, for the part still being searched. The middle index is `Math.floor((low + high) / 2)`. Stop when `low > high` (not found).
+@task
+1. `linearSearch(arr, target)`: the index of `target`, or -1. Use a loop.
+2. `binarySearch(sorted, target)`: the index of `target` in a sorted array, or -1, using the halving method (no `indexOf`, `includes` or `find`).
+3. `binarySearchSteps(sorted, target)`: the same algorithm, but return **how many middle items it checked**. For 1,000,000 items it must stay at or below 20.
+@starter
+function linearSearch(arr, target) {
+
+}
+
+function binarySearch(sorted, target) {
+  let low = 0;
+  let high = sorted.length - 1;
+
+  return -1;
+}
+
+function binarySearchSteps(sorted, target) {
+
+}
+
+const nums = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+console.log(binarySearch(nums, 23), binarySearch(nums, 7));
+@solution
+function linearSearch(arr, target) {
+  for (let i = 0; i < arr.length; i++) {
+    if (arr[i] === target) return i;
+  }
+  return -1;
+}
+
+function binarySearch(sorted, target) {
+  let low = 0;
+  let high = sorted.length - 1;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    if (sorted[mid] === target) return mid;
+    if (sorted[mid] < target) low = mid + 1;
+    else high = mid - 1;
+  }
+  return -1;
+}
+
+function binarySearchSteps(sorted, target) {
+  let low = 0;
+  let high = sorted.length - 1;
+  let steps = 0;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    steps++;
+    if (sorted[mid] === target) return steps;
+    if (sorted[mid] < target) low = mid + 1;
+    else high = mid - 1;
+  }
+  return steps;
+}
+
+const nums = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+console.log(binarySearch(nums, 23), binarySearch(nums, 7));
+@hint Loop `while (low <= high)`. Compute `mid`, compare `sorted[mid]` with the target, then move `low = mid + 1` or `high = mid - 1`.
+@hint binarySearchSteps is the same code with a counter that goes up each time you compute a middle.
+@check linearSearch works :: linearSearch([4, 2, 9], 9) === 2 && linearSearch([4, 2], 7) === -1
+@check binarySearch finds items :: (a => a.every((x, i) => binarySearch(a, x) === i))([2,5,8,12,16,23,38,56,72,91])
+@check binarySearch returns -1 for missing items :: binarySearch([2,5,8], 7) === -1 && binarySearch([], 1) === -1 && binarySearch([1,3], 4) === -1
+@check binarySearch doesn't use built-in searching :: !/indexOf|includes|find/.test(String(binarySearch))
+@check At most 20 steps for a million items :: (a => binarySearchSteps(a, 777777) <= 20 && binarySearchSteps(a, -5) <= 21)(Array.from({ length: 1000000 }, (_, i) => i))
+
+## LESSON sorting-algorithms | code | Sorting algorithms
+You’ll normally use `.sort()`, but writing sorting algorithms yourself is the classic way to learn to think algorithmically. And interviewers love them.
+
+**Bubble sort (O(n²)):** go through the list, swapping neighbours that are in the wrong order. After each pass, the largest remaining item has “bubbled” to the end. Repeat until a pass makes no swaps.
+
+**Insertion sort (O(n²)):** how most people sort playing cards. Take each item and slide it left until it’s in the right place among the items before it. It’s very fast on lists that are almost sorted.
+
+```text
+Insertion sort on [5, 2, 4, 1]
+[5 | 2, 4, 1]   take 2, slide left past 5     → [2, 5 | 4, 1]
+[2, 5 | 4, 1]   take 4, slide left past 5     → [2, 4, 5 | 1]
+[2, 4, 5 | 1]   take 1, slide all the way     → [1, 2, 4, 5]
+```
+
+Swapping two items: `[arr[i], arr[j]] = [arr[j], arr[i]];`
+
+Watch these algorithms on [VisuAlgo](https://visualgo.net/en/sorting) to really see the difference.
+@task
+Implement both, **without** using `.sort()`. Each should return a new sorted array (ascending) and leave the input unchanged.
+
+1. `bubbleSort(arr)`
+2. `insertionSort(arr)`
+@starter
+function bubbleSort(arr) {
+  const a = [...arr];   // work on a copy
+
+  return a;
+}
+
+function insertionSort(arr) {
+  const a = [...arr];
+
+  return a;
+}
+
+console.log(bubbleSort([5, 2, 4, 1, 3]));
+console.log(insertionSort([5, 2, 4, 1, 3]));
+@solution
+function bubbleSort(arr) {
+  const a = [...arr];
+  let swapped = true;
+  while (swapped) {
+    swapped = false;
+    for (let i = 0; i < a.length - 1; i++) {
+      if (a[i] > a[i + 1]) {
+        [a[i], a[i + 1]] = [a[i + 1], a[i]];
+        swapped = true;
+      }
+    }
+  }
+  return a;
+}
+
+function insertionSort(arr) {
+  const a = [...arr];
+  for (let i = 1; i < a.length; i++) {
+    const current = a[i];
+    let j = i - 1;
+    while (j >= 0 && a[j] > current) {
+      a[j + 1] = a[j];
+      j--;
+    }
+    a[j + 1] = current;
+  }
+  return a;
+}
+
+console.log(bubbleSort([5, 2, 4, 1, 3]));
+console.log(insertionSort([5, 2, 4, 1, 3]));
+@hint bubbleSort: keep looping while a pass made at least one swap. Inside, compare `a[i]` with `a[i + 1]` and swap if needed.
+@hint insertionSort: for each i from 1, save `current = a[i]`, shift bigger items one place right, then drop `current` into the gap.
+@check bubbleSort sorts :: JSON.stringify(bubbleSort([5,2,4,1,3])) === "[1,2,3,4,5]" && JSON.stringify(bubbleSort([3,-1,3,0])) === "[-1,0,3,3]" && bubbleSort([]).length === 0
+@check insertionSort sorts :: JSON.stringify(insertionSort([5,2,4,1,3])) === "[1,2,3,4,5]" && JSON.stringify(insertionSort([10,1,100,5])) === "[1,5,10,100]"
+@check Inputs are left unchanged :: (a => (bubbleSort(a), insertionSort(a), a.join() === "3,1,2"))([3,1,2])
+@check Random lists sort correctly :: (() => { for (let t = 0; t < 30; t++) { const r = Array.from({ length: 25 }, () => Math.floor(Math.random() * 50) - 25); const want = JSON.stringify([...r].sort((x, y) => x - y)); if (JSON.stringify(bubbleSort(r)) !== want || JSON.stringify(insertionSort(r)) !== want) return false; } return true; })()
+@check No .sort() used :: ![bubbleSort, insertionSort].some(f => /\.sort\(/.test(String(f)))
+
+## LESSON merge-sort | project | Project: merge sort
+**Merge sort** is O(n log n), so it’s fast enough for millions of items. It’s a famous example of **divide and conquer**, and it uses recursion:
+
+1. **Divide:** split the array in half.
+2. **Conquer:** merge-sort each half (recursion). The base case: an array of 0 or 1 items is already sorted.
+3. **Combine:** **merge** the two sorted halves into one sorted array.
+
+The trick is that merging two **already sorted** lists is easy and fast: repeatedly take the smaller of the two front items.
+
+```text
+merge([1, 4, 9], [2, 3, 10])
+compare 1 and 2 → take 1     [1]
+compare 4 and 2 → take 2     [1, 2]
+compare 4 and 3 → take 3     [1, 2, 3]
+compare 4 and 10 → take 4    [1, 2, 3, 4]
+compare 9 and 10 → take 9    [1, 2, 3, 4, 9]
+left is empty → add the rest [1, 2, 3, 4, 9, 10]
+```
+
+Write `merge` first and test it on its own. Then `mergeSort` is only a few lines.
+@task
+1. Write `merge(left, right)`: merges two sorted arrays into one sorted array.
+2. Write `mergeSort(arr)`: returns a new sorted array, recursively, using `merge`. No `.sort()`.
+3. It must sort 100,000 numbers quickly (an O(n²) algorithm would time out here).
+@starter
+function merge(left, right) {
+  const result = [];
+  let i = 0, j = 0;
+
+  return result;
+}
+
+function mergeSort(arr) {
+
+}
+
+console.log(merge([1, 4, 9], [2, 3, 10]));
+console.log(mergeSort([38, 27, 43, 3, 9, 82, 10]));
+@solution
+function merge(left, right) {
+  const result = [];
+  let i = 0, j = 0;
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) result.push(left[i++]);
+    else result.push(right[j++]);
+  }
+  while (i < left.length) result.push(left[i++]);
+  while (j < right.length) result.push(right[j++]);
+  return result;
+}
+
+function mergeSort(arr) {
+  if (arr.length <= 1) return [...arr];
+  const mid = Math.floor(arr.length / 2);
+  return merge(mergeSort(arr.slice(0, mid)), mergeSort(arr.slice(mid)));
+}
+
+console.log(merge([1, 4, 9], [2, 3, 10]));
+console.log(mergeSort([38, 27, 43, 3, 9, 82, 10]));
+@hint merge: while both lists have items left, push the smaller front item and move that list’s marker forward. Then add whatever is left over in either list.
+@hint mergeSort: base case `if (arr.length <= 1) return [...arr];`. Otherwise split with `slice` at the middle and `return merge(mergeSort(left), mergeSort(right));`
+@check merge works :: JSON.stringify(merge([1,4,9],[2,3,10])) === "[1,2,3,4,9,10]" && JSON.stringify(merge([],[1])) === "[1]"
+@check mergeSort sorts :: JSON.stringify(mergeSort([38,27,43,3,9,82,10])) === "[3,9,10,27,38,43,82]" && mergeSort([]).length === 0
+@check mergeSort handles duplicates and negatives :: JSON.stringify(mergeSort([3,-2,3,0,-2])) === "[-2,-2,0,3,3]"
+@check mergeSort is fast for 100,000 numbers :: (() => { const r = Array.from({ length: 100000 }, () => Math.random()); const t = Date.now(); const s = mergeSort(r); return Date.now() - t < 1500 && s.every((x, i) => i === 0 || s[i - 1] <= x); })()
+@check No .sort() used :: ![merge, mergeSort].some(f => /\.sort\(/.test(String(f)))
+
+## LESSON stacks-queues | code | Stacks and queues
+Two simple data structures that appear everywhere.
+
+**Stack: last in, first out (LIFO).** Like a stack of plates: you add to the top and take from the top.
+
+- Used for: the undo button, the browser’s back button, how function calls are tracked (the “call stack”), and checking brackets.
+- In JavaScript, use an array with `push` and `pop`.
+
+**Queue: first in, first out (FIFO).** Like a line at a shop: you join at the back and leave from the front.
+
+- Used for: print jobs, task schedulers, processing messages in order, breadth-first search.
+- In JavaScript, use an array with `push` and `shift`. (For huge queues, `shift` is slow because everything moves; real implementations avoid that.)
+
+**Classic problem: balanced brackets.** Is `"{[()]}"` balanced? Is `"([)]"`? Use a stack: push every opening bracket; on a closing bracket, pop and check it matches. At the end, the stack must be empty.
+@task
+1. `isBalanced(str)`: true if every `(`, `[` and `{` is closed in the right order. Ignore other characters.
+2. Write a class `Queue` with `enqueue(item)`, `dequeue()` (removes and returns the front item, or `undefined` if empty), `peek()` (the front item without removing it), and a getter `size`.
+@starter
+function isBalanced(str) {
+  const stack = [];
+  const pairs = { ")": "(", "]": "[", "}": "{" };
+
+}
+
+class Queue {
+
+}
+
+console.log(isBalanced("{[()]}"), isBalanced("([)]"));
+const q = new Queue();
+q.enqueue("a"); q.enqueue("b");
+console.log(q.dequeue(), q.size);
+@solution
+function isBalanced(str) {
+  const stack = [];
+  const pairs = { ")": "(", "]": "[", "}": "{" };
+  for (const ch of str) {
+    if ("([{".includes(ch)) {
+      stack.push(ch);
+    } else if (ch in pairs) {
+      if (stack.pop() !== pairs[ch]) return false;
+    }
+  }
+  return stack.length === 0;
+}
+
+class Queue {
+  #items = [];
+  enqueue(item) {
+    this.#items.push(item);
+  }
+  dequeue() {
+    return this.#items.shift();
+  }
+  peek() {
+    return this.#items[0];
+  }
+  get size() {
+    return this.#items.length;
+  }
+}
+
+console.log(isBalanced("{[()]}"), isBalanced("([)]"));
+const q = new Queue();
+q.enqueue("a"); q.enqueue("b");
+console.log(q.dequeue(), q.size);
+@hint isBalanced: for an opening bracket, push it. For a closing one, `stack.pop()` must equal `pairs[ch]`, otherwise return false.
+@hint Don’t forget the end: `"(("` never fails a check but is unbalanced, so return `stack.length === 0`.
+@check Balanced strings return true :: ["{[()]}", "()", "", "a(b)c[d]{e}", "(([]){})"].every(isBalanced)
+@check Unbalanced strings return false :: !["([)]", "((", ")(", "{", "}"].some(isBalanced)
+@check Queue is first in, first out :: (() => { const q = new Queue(); q.enqueue(1); q.enqueue(2); q.enqueue(3); return q.dequeue() === 1 && q.peek() === 2 && q.size === 2; })()
+@check Empty queue returns undefined :: (() => { const q = new Queue(); return q.dequeue() === undefined && q.peek() === undefined && q.size === 0; })()
+
+## LESSON hash-maps | code | Hash maps: trading memory for speed
+Objects, `Map` and `Set` are **hash tables** under the hood: looking up a key takes about the same time whether there are 10 entries or 10 million. That’s **O(1)**.
+
+This gives one of the most powerful techniques in algorithms: **remember what you’ve seen** to avoid a nested loop.
+
+**The Two Sum problem** (one of the most famous interview questions): given an array of numbers and a target, find the indexes of two numbers that add up to the target.
+
+Brute force, checking every pair: **O(n²)**.
+
+```js
+for (let i = 0; i < nums.length; i++)
+  for (let j = i + 1; j < nums.length; j++)
+    if (nums[i] + nums[j] === target) return [i, j];
+```
+
+With a hash map: **O(n)**. For each number, ask “have I already seen the number that would complete the pair?”
+
+```text
+nums = [2, 7, 11, 15], target = 9
+i=0: need 9-2=7. Seen 7? No. Remember 2 → index 0
+i=1: need 9-7=2. Seen 2? Yes, at index 0 → answer [0, 1]
+```
+@task
+1. `twoSum(nums, target)`: return `[i, j]` (with i < j) where `nums[i] + nums[j] === target`, or `null`. Use a Map for O(n). It must handle 100,000 numbers quickly.
+2. `firstDuplicate(arr)`: return the first value that appears for the second time while reading left to right, or `null`. `[2, 5, 1, 5, 2]` gives `5`.
+@starter
+function twoSum(nums, target) {
+  const seen = new Map();   // number → index
+
+  return null;
+}
+
+function firstDuplicate(arr) {
+
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));
+console.log(firstDuplicate([2, 5, 1, 5, 2]));
+@solution
+function twoSum(nums, target) {
+  const seen = new Map();
+  for (let i = 0; i < nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) return [seen.get(need), i];
+    seen.set(nums[i], i);
+  }
+  return null;
+}
+
+function firstDuplicate(arr) {
+  const seen = new Set();
+  for (const x of arr) {
+    if (seen.has(x)) return x;
+    seen.add(x);
+  }
+  return null;
+}
+
+console.log(twoSum([2, 7, 11, 15], 9));
+console.log(firstDuplicate([2, 5, 1, 5, 2]));
+@hint twoSum: for each index, compute `need = target - nums[i]`. If `seen.has(need)`, you’re done; otherwise `seen.set(nums[i], i)`.
+@hint firstDuplicate: a Set of values seen so far. The first value already in the set is the answer.
+@check twoSum([2,7,11,15], 9) gives [0, 1] :: JSON.stringify(twoSum([2,7,11,15], 9)) === "[0,1]"
+@check twoSum handles other cases :: JSON.stringify(twoSum([3,2,4], 6)) === "[1,2]" && JSON.stringify(twoSum([3,3], 6)) === "[0,1]" && twoSum([1,2], 10) === null
+@check twoSum is fast on 100,000 numbers :: (() => { const a = Array.from({ length: 100000 }, (_, i) => i * 2); const t = Date.now(); const r = twoSum(a, 199997 * 2 - 2); return Date.now() - t < 500 && r && a[r[0]] + a[r[1]] === 199997 * 2 - 2; })()
+@check firstDuplicate works :: firstDuplicate([2,5,1,5,2]) === 5 && firstDuplicate([1,2,3]) === null && firstDuplicate(["a","b","a"]) === "a"
+
+## LESSON quiz-algorithms | quiz | Quiz: algorithms
+@q What is the Big O of this code?
+```js
+for (const a of list) {
+  for (const b of list) {
+    console.log(a, b);
+  }
+}
+```
+- [ ] O(1)
+- [ ] O(n)
+- [x] O(n²)
+- [ ] O(log n)
+@why A full loop inside a full loop over the same list: n × n.
+
+@q Binary search requires the data to be…
+- [ ] Short
+- [x] Sorted
+- [ ] Numbers only
+- [ ] Unique
+@why It decides which half to discard by comparing with the middle item, which only works if the list is in order.
+
+@q About how many steps does binary search need for 1,000,000 sorted items?
+- [ ] 1,000,000
+- [ ] 1,000
+- [x] About 20
+- [ ] 2
+@why Each step halves the list: 2²⁰ is about a million.
+
+@q What does every recursive function need to avoid running forever?
+- [ ] A loop
+- [x] A base case
+- [ ] A global variable
+- [ ] A try/catch
+@why The base case answers the simplest input directly and stops the recursion.
+
+@q Which structure is last-in, first-out (like an undo history)?
+- [x] Stack
+- [ ] Queue
+- [ ] Set
+- [ ] Map
+@why A stack adds and removes at the same end, so the most recent item comes out first.
+
+@q Why is `a.filter(x => b.includes(x))` slow for big arrays?
+- [ ] filter is slow
+- [x] `includes` scans all of `b` for every item of `a`, which is O(n²)
+- [ ] Arrow functions are slow
+- [ ] It isn’t slow
+@why Hidden loops count. Converting `b` to a Set makes each lookup O(1).
+
+@q What is the time complexity of merge sort?
+- [ ] O(n)
+- [x] O(n log n)
+- [ ] O(n²)
+- [ ] O(1)
+@why It splits the list log n times, and each level of merging touches all n items.
+
+@q What is the key idea behind the fast Two Sum solution?
+- [ ] Sort the array first
+- [x] Remember the numbers already seen in a hash map, so each lookup is instant
+- [ ] Use recursion
+- [ ] Check every pair
+@why Trading memory for speed: the map turns “search the array again” into an O(1) lookup.
+
+## LESSON teach-recursion | teach | Teach it back: recursion and Big O
+Explain recursion with an example and an analogy, and then explain in plain words why binary search is so much faster than checking every item.
+@point Explains that a recursive function calls itself on a smaller version of the problem
+@point Explains the base case and what happens without one
+@point Includes a code example or a step-by-step trace
+@point Explains binary search halving the problem, for example about 20 steps for a million items
+@point Explains Big O as how running time grows with input size
+@minwords 100
+@model
+*“Recursion is when a function solves a problem by calling itself on a smaller version of the same problem. To add up a list, I can say: the sum is the first number plus the sum of the rest. ‘The sum of the rest’ is the same problem, just shorter. Eventually the list is empty, and the sum of an empty list is 0. That’s the base case, the point where it stops calling itself. Without a base case it would call itself forever and crash with a ‘call stack’ error. It’s like Russian dolls: open one and deal with the smaller doll inside, until you reach the solid one. Big O describes how the work grows as the input grows. Checking every item is O(n): a million items could mean a million checks. Binary search on a sorted list looks at the middle and throws away half each time, so a million items takes only about 20 checks. That’s O(log n). The bigger the data, the more that difference matters.”*
+
+# STAGE web | Stage 11 · The browser and real tools
+goal: Use JavaScript on real web pages (DOM and events) and set up professional tools on your computer.
+
+Everything so far has been pure JavaScript. Now you connect it to the real world: web pages that react to clicks, your own computer set up like a professional developer’s, and version control with Git. These lessons are read-and-do: you’ll build things in real files on your machine.
+
+@link MDN: Learn web development (HTML, CSS, JS from scratch) | https://developer.mozilla.org/en-US/docs/Learn_web_development
+@link The Odin Project: Foundations course (free, project-based) | https://www.theodinproject.com/paths/foundations/courses/foundations
+@link javascript.info: Browser, document, events, interfaces | https://javascript.info/ui
+@link Eloquent JavaScript, chapter 14: The Document Object Model | https://eloquentjavascript.net/14_dom.html
+@link Pro Git book (free) | https://git-scm.com/book/en/v2
+@link Visual Studio Code: get started | https://code.visualstudio.com/docs/getstarted/getting-started
+@link Search YouTube: JavaScript DOM manipulation crash course | https://www.youtube.com/results?search_query=javascript+dom+manipulation+crash+course
+@link Search YouTube: Git and GitHub for beginners crash course | https://www.youtube.com/results?search_query=git+and+github+for+beginners+crash+course
+
+## LESSON html-css-js | read | How a web page is made
+Every web page is built from three languages, each with one job:
+
+| Language | Job | Analogy |
+|---|---|---|
+| **HTML** | structure and content: headings, paragraphs, buttons, images | the skeleton |
+| **CSS** | appearance: colours, fonts, layout, spacing | the clothes |
+| **JavaScript** | behaviour: what happens when you click, type or load data | the muscles and brain |
+
+A minimal page with all three:
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My page</title>
+  <style>
+    h1 { color: teal; font-family: sans-serif; }
+  </style>
+</head>
+<body>
+  <h1 id="title">Hello!</h1>
+  <button id="btn">Click me</button>
+
+  <script>
+    const btn = document.querySelector("#btn");
+    btn.addEventListener("click", () => {
+      document.querySelector("#title").textContent = "You clicked!";
+    });
+  </script>
+</body>
+</html>
+```
+
+HTML is made of **elements** written with **tags**: `<h1>...</h1>`. Tags can have **attributes**, like `id="title"`, which give the element a unique name so CSS and JavaScript can find it.
+
+**Try it now:** open a plain text editor (Notepad, TextEdit in plain-text mode, or VS Code from the setup lesson), paste the code above, save it as `page.html`, and double-click the file. It opens in your browser. Click the button.
+
+You don’t need to master HTML and CSS to be a JavaScript developer, but you need the basics. MDN’s “Learn web development” (linked on the stage page) is the best free course for them.
+
+## LESSON dom | read | The DOM: changing the page with JavaScript
+When the browser loads HTML, it builds a tree of objects called the **DOM** (Document Object Model). Each element becomes an object that JavaScript can read and change, and the page updates instantly.
+
+**Finding elements:**
+
+```js
+document.querySelector("#title")        // the element with id="title"
+document.querySelector(".card")         // the first element with class="card"
+document.querySelectorAll("li")         // all <li> elements (a list)
+```
+
+`querySelector` uses the same selectors as CSS: `#id`, `.class`, `tag`.
+
+**Changing elements:**
+
+```js
+const title = document.querySelector("#title");
+title.textContent = "New heading";      // change the text
+title.style.color = "crimson";          // change a style
+title.classList.add("highlight");       // add a CSS class
+title.classList.toggle("hidden");       // add it if missing, remove it if present
+```
+
+**Creating and removing elements:**
+
+```js
+const item = document.createElement("li");
+item.textContent = "Buy milk";
+document.querySelector("#list").append(item);   // put it on the page
+item.remove();                                  // take it off again
+```
+
+**Reading form inputs:**
+
+```js
+const input = document.querySelector("#name");
+console.log(input.value);   // whatever the user typed: always a string!
+```
+
+> **Security:** `element.innerHTML = text` interprets text as HTML. If that text comes from a user, they could inject harmful code (this is called *XSS*). Use `textContent` for anything a user typed.
+
+**Practise:** open any website, press **F12**, open the **Console**, and try `document.querySelector("h1").textContent = "I changed this!"`. You’re only changing your own copy of the page, so it’s harmless, and reloading restores it.
+
+## LESSON events | read | Events: reacting to the user
+An **event** is something that happens on the page: a click, a key press, typing in a box, submitting a form, the page finishing loading. You attach a **callback** (an *event listener*) to run when it happens:
+
+```js
+const button = document.querySelector("#save");
+
+button.addEventListener("click", (event) => {
+  console.log("Saved!", event);
+});
+```
+
+Common events:
+
+| Event | When |
+|---|---|
+| `click` | an element is clicked |
+| `input` | the value of a text box changes (each keystroke) |
+| `change` | a select box, checkbox or input is changed and committed |
+| `submit` | a form is submitted |
+| `keydown` | a key is pressed (`event.key` says which) |
+| `DOMContentLoaded` | the HTML has finished loading |
+
+**Forms:** by default, submitting a form reloads the page. Stop that with `event.preventDefault()`:
+
+```js
+const form = document.querySelector("#todo-form");
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = form.querySelector("input").value.trim();
+  if (!text) return;
+  addTodo(text);
+  form.reset();
+});
+```
+
+**Event delegation:** instead of adding a listener to every item in a list (including ones added later), add one to the parent and check what was clicked:
+
+```js
+list.addEventListener("click", (event) => {
+  if (event.target.matches(".delete")) {
+    event.target.closest("li").remove();
+  }
+});
+```
+
+**Saving data:** `localStorage` keeps small amounts of data in the browser between visits. This course uses it to save your progress.
+
+```js
+localStorage.setItem("todos", JSON.stringify(todos));
+const saved = JSON.parse(localStorage.getItem("todos")) ?? [];
+```
+
+## LESSON dev-setup | read | Set up your computer like a developer
+To build real projects you need a few free tools. Follow these steps once.
+
+### 1. A code editor: Visual Studio Code
+Download [VS Code](https://code.visualstudio.com) (Windows, Mac or Linux). It’s the most popular editor in the world. Useful extensions (in the left sidebar, under Extensions):
+
+- **Prettier**: formats your code neatly every time you save.
+- **ESLint**: warns you about likely bugs as you type.
+- **Live Server**: opens your HTML file in a browser and reloads it automatically when you save.
+
+### 2. Node.js
+Install the **LTS** version from [nodejs.org](https://nodejs.org). That lets you run JavaScript files outside the browser, and gives you `npm`.
+
+### 3. The terminal
+The terminal (Command Prompt or PowerShell on Windows, Terminal on Mac) is where you type commands. VS Code has one built in: **View → Terminal**. The essentials:
+
+```text
+pwd                show which folder you're in (Mac/Linux; on Windows use: cd)
+ls                 list files (Windows Command Prompt: dir)
+cd my-project      move into a folder
+cd ..              move up one folder
+mkdir my-project   create a folder
+node app.js        run a JavaScript file
+```
+
+### 4. Check it works
+Create a folder called `playground`, open it in VS Code (**File → Open Folder**), create `hello.js` containing `console.log("It works!");`, and in the terminal run `node hello.js`.
+
+### 5. Browser DevTools
+Press **F12** in Chrome, Edge or Firefox. The **Console** shows errors and logs, **Elements** shows the live DOM, **Sources** lets you set breakpoints, and **Network** shows every request the page makes. You’ll live in these.
+
+## LESSON git-github | read | Git and GitHub
+**Git** is version control: a time machine for your code. It records snapshots (**commits**) so you can see what changed, undo mistakes, and work with other people without overwriting each other’s work. **GitHub** is a website that stores Git projects online. It’s also your public portfolio: employers look at it.
+
+Install Git from [git-scm.com](https://git-scm.com), then in your project folder:
+
+```text
+git init                      start tracking this folder (once per project)
+git status                    what has changed?
+git add .                     stage all changes for the next snapshot
+git commit -m "Add todo list" take the snapshot, with a message
+git log --oneline             history of snapshots
+```
+
+The everyday cycle: **edit → `git add` → `git commit`**. Commit often, with messages that say *what* and *why*: “Fix total when cart is empty”, not “stuff”.
+
+**Branches** let you work on a feature without disturbing the main version:
+
+```text
+git switch -c dark-mode       create and move to a new branch
+... edit, add, commit ...
+git switch main               go back
+git merge dark-mode           bring the feature in
+```
+
+**Putting it on GitHub:** create a free account, make a new repository, and follow the commands GitHub shows you (`git remote add origin ...` then `git push -u origin main`). After that, `git push` uploads new commits.
+
+**GitHub Pages** can host a static website from a repository for free. That’s perfect for showing off your projects with a real link.
+
+> Never commit passwords or API keys. Anything pushed to a public repository should be treated as public forever.
+
+## LESSON todo-project | read | Project: build a to-do app
+Your first real web app, built on your own computer. It uses almost everything from the course: variables, functions, arrays of objects, the DOM, events, JSON and localStorage.
+
+### Requirements
+1. A text box and an **Add** button (a form) to add a task.
+2. Tasks show in a list; empty or whitespace-only tasks are ignored.
+3. Clicking a task’s checkbox marks it done (crossed out).
+4. Each task has a **Delete** button.
+5. A counter shows “N tasks left”.
+6. Tasks survive a page reload (localStorage).
+
+### Suggested structure
+Keep your **data** separate from the **display**. Store tasks in an array, change the array, then redraw the list from it:
+
+```js
+let todos = JSON.parse(localStorage.getItem("todos")) ?? [];
+// each todo: { id: Date.now(), text: "Buy milk", done: false }
+
+function save() {
+  localStorage.setItem("todos", JSON.stringify(todos));
+}
+
+function render() {
+  // 1. clear the list element
+  // 2. for each todo, create an <li> with a checkbox, the text and a delete button
+  // 3. update the "N tasks left" counter
+}
+
+function addTodo(text) { /* push a new object, save(), render() */ }
+function toggleTodo(id) { /* flip done, save(), render() */ }
+function deleteTodo(id) { /* filter it out, save(), render() */ }
+
+render();
+```
+
+This pattern, **state → render**, is the core idea behind React and the other frameworks. Learn it here and frameworks will feel natural.
+
+### Starter HTML
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>To-do</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 420px; margin: 40px auto; }
+    .done span { text-decoration: line-through; color: gray; }
+    li { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+    li span { flex: 1; }
+  </style>
+</head>
+<body>
+  <h1>To-do</h1>
+  <form id="form">
+    <input id="input" placeholder="What needs doing?" autocomplete="off">
+    <button>Add</button>
+  </form>
+  <ul id="list"></ul>
+  <p id="count"></p>
+  <script src="app.js"></script>
+</body>
+</html>
+```
+
+Save it as `index.html`, create `app.js` next to it, and build it step by step: get **add** working first, then rendering, then done, delete, the counter and saving.
+
+### Stretch goals
+- Filter buttons: All / Active / Completed.
+- Double-click a task to edit it.
+- A “Clear completed” button.
+- Put it on GitHub Pages and share the link.
+
+> Stuck? That’s expected. Use the debugging method, `console.log` your `todos` array after every change, and check the Console for errors.
+
+## LESSON quiz-web | quiz | Quiz: the browser and tools
+@q Which language controls a web page’s **behaviour**?
+- [ ] HTML
+- [ ] CSS
+- [x] JavaScript
+- [ ] JSON
+@why HTML is structure, CSS is appearance, JavaScript is behaviour.
+
+@q What does `document.querySelector("#total")` return?
+- [ ] All elements with class "total"
+- [x] The element with id "total" (or null if there isn’t one)
+- [ ] The text "total"
+- [ ] A CSS rule
+@why `#` selects by id, `.` selects by class, just like in CSS.
+
+@q Why should you use `textContent` rather than `innerHTML` for text a user typed?
+- [ ] It’s faster to type
+- [x] `innerHTML` would run the text as HTML, which can let attackers inject code (XSS)
+- [ ] `innerHTML` doesn’t work in modern browsers
+- [ ] There’s no difference
+@why `textContent` treats everything as plain text, so it’s safe for user input.
+
+@q What does `event.preventDefault()` do in a form’s submit handler?
+- [ ] Deletes the form
+- [x] Stops the browser’s default action of reloading the page
+- [ ] Prevents the user from typing
+- [ ] Sends the form twice
+@why Without it, submitting a form navigates away (reloads), and your JavaScript changes are lost.
+
+@q What is the right order of the everyday Git cycle?
+- [ ] commit, edit, add
+- [x] edit, add, commit
+- [ ] add, edit, commit
+- [ ] push, edit, commit
+@why Edit files, stage them with `git add`, then save a snapshot with `git commit`.
+
+@q What is the value of a text input, read with `input.value`, when the user types 42?
+- [ ] The number 42
+- [x] The string "42"
+- [ ] undefined
+- [ ] NaN
+@why Form values are always strings. Convert with `Number(input.value)` when you need a number.
+
+@q What is the “state → render” pattern?
+- [ ] Rendering images to the screen
+- [x] Keep your data in variables, change the data, then redraw the page from it
+- [ ] Saving the page as a PDF
+- [ ] A Git command
+@why Keeping one source of truth (the data) and redrawing from it avoids the page and the data getting out of sync. It’s the idea behind React.
+
+## LESSON teach-dom | teach | Teach it back: how JavaScript changes a page
+Explain how a click on a button can change text on a web page. Cover HTML, the DOM, finding an element, events and changing the element. Include a short code example.
+@point Explains the roles of HTML, CSS and JavaScript
+@point Explains the DOM as the browser’s tree of objects that JavaScript can change
+@point Shows finding an element (querySelector) and changing it (textContent, style or classList)
+@point Shows adding an event listener with a callback
+@minwords 80
+@model
+*“A web page starts as HTML, which describes the structure: a heading, a button. CSS makes it look nice. When the browser reads the HTML, it builds the DOM, a tree of objects, one per element, and JavaScript can change those objects. The page updates immediately. To make a button change a heading, first I find both elements: `const btn = document.querySelector("#btn")` and `const title = document.querySelector("#title")`. Then I tell the button what to do when it’s clicked, by adding an event listener with a callback: `btn.addEventListener("click", () => { title.textContent = "Clicked!"; });`. The callback doesn’t run straight away. The browser calls it each time the click event happens.”*
+
+# STAGE mastery | Stage 12 · Mastery and teaching
+goal: Consolidate everything, learn how to teach code well, and plan your path beyond this course.
+
+Mastery isn’t knowing every feature. It’s understanding the fundamentals deeply enough to **work out anything new**, and to **explain it clearly to someone else**. This final stage trains exactly that: teaching skills, spotting misconceptions, reviewing code, and a final exam across the whole course.
+
+@link Richard Feynman’s learning technique (overview) | https://en.wikipedia.org/wiki/Learning_by_teaching | why teaching is the best way to learn
+@link Book: “Teaching Tech Together” by Greg Wilson (free online) | https://teachtogether.tech | how to teach programming well, based on research
+@link The Odin Project: Full Stack JavaScript path | https://www.theodinproject.com/paths/full-stack-javascript | a complete free curriculum to continue with
+@link Frontend Mentor: real design challenges to build | https://www.frontendmentor.io
+@link roadmap.sh: JavaScript and frontend roadmaps | https://roadmap.sh/javascript
+@link Search YouTube: how to teach programming to beginners | https://www.youtube.com/results?search_query=how+to+teach+programming+to+beginners
+
+## LESSON what-mastery | read | What mastery really looks like
+After this course you’ll know more JavaScript than many people who list it on their CV. Here’s what separates a **competent** programmer from a **master**, and how to keep growing.
+
+### Masters understand the fundamentals deeply
+They don’t memorise more syntax. They understand values, references, scope, functions and the event loop so well that new features and frameworks are just variations on familiar ideas. If you ever feel lost in a new tool, come back to fundamentals.
+
+### Masters practise deliberately
+*Deliberate practice* means working just beyond your current ability, on purpose, with feedback. Not repeating what’s comfortable. In practice:
+
+- Solve one challenge a day slightly harder than you can comfortably do (Codewars, Exercism).
+- Rebuild something you’ve built before, without looking, and faster.
+- Get feedback: Exercism has free human mentors, and code reviews in open-source projects are free lessons.
+
+### Masters build real things
+Projects force you to combine ideas, make decisions and finish. Every finished project teaches more than ten tutorials. Aim for projects you actually care about.
+
+### Masters read code
+Reading other people’s code, in open-source libraries or teammates’ pull requests, exposes you to patterns you’d never invent alone. Pick a small library you use and read its source.
+
+### Masters explain
+If you can’t explain it simply, you don’t understand it well enough. Teaching, writing a blog post, answering questions on forums, or mentoring a newer learner all deepen your own understanding, and that’s what the rest of this stage trains.
+
+### Masters stay humble and curious
+Even experts look things up constantly. The difference is that they know *what* to look up and can judge whether an answer is good.
+
+## LESSON how-to-teach | read | How to teach programming well
+Teaching is a skill with known techniques. These come from research on how people learn programming, summarised in books like *Teaching Tech Together*.
+
+### 1. Find out what they already know
+Start with a question, not a lecture. Building on what someone already knows is much faster than starting from nothing, and it shows you their misconceptions.
+
+### 2. Use concrete examples before abstract rules
+“A variable is a named storage location” means little to a beginner. “`let score = 0` makes a box called score with 0 in it” makes sense immediately. Show the example first, then name the general idea.
+
+### 3. Use analogies, and say where they break
+Boxes for variables, recipes for programs, vending machines for functions. Analogies are powerful, but every analogy breaks somewhere (two variables can point at the same object, which real boxes can’t do). Point out the limits.
+
+### 4. Worked examples, then fading
+Show a complete solution and explain each step out loud (a *worked example*). Then give a similar problem with some steps missing. Then one with nothing filled in. This *fading* is far more effective than throwing beginners at blank problems.
+
+### 5. Live-code, and make mistakes on purpose
+Typing code in front of learners, rather than showing finished code, shows them the real process: small steps, running often, reading errors, fixing typos. When you make a mistake, narrate how you find it. That’s the most valuable part.
+
+### 6. Check understanding constantly
+“Any questions?” almost never works. Instead, ask questions that reveal understanding: *“What do you think this prints?”* (prediction), *“Why does this give NaN?”*, or give a short multiple-choice question where each wrong answer matches a common misconception.
+
+### 7. Know the common misconceptions
+Beginners reliably believe certain wrong things. Knowing them lets you address them before they cause confusion. The next quiz tests whether you can spot them.
+
+### 8. Manage cognitive load
+Beginners can only hold a few new ideas in mind at once. Introduce one concept at a time, keep examples short, and remove distractions (no fancy tools on day one).
+
+### 9. Be encouraging, never “just” or “obviously”
+“Just do X” or “obviously” makes a learner who doesn’t find it obvious feel stupid. Normalise errors and struggle: *“Everyone gets this error; here’s how to read it.”*
+
+## LESSON misconceptions | quiz | Quiz: spot the misconception
+As a teacher, you must recognise **wrong mental models** quickly. Each question shows something a learner said or wrote. Choose the best response.
+
+@q A learner says: *“`x = x + 1` is impossible, because x can’t equal x plus one.”* What’s the misconception?
+- [ ] They’re right; it’s invalid code
+- [x] They think `=` means equality as in maths, rather than “store the right side into the left side”
+- [ ] They don’t understand addition
+- [ ] They should use `===`
+@why In JavaScript, `=` is assignment. The right side is calculated first, using the old value of x, then stored back into x.
+
+@q A learner writes a function that uses `console.log(result)` and says it “returns” the result. Their calling code gets `undefined`. What do they misunderstand?
+- [ ] How to spell return
+- [x] Showing a value (`console.log`) versus handing it back to the caller (`return`)
+- [ ] How variables work
+- [ ] That functions need parameters
+@why `console.log` only prints for humans; without `return`, the function gives back `undefined`.
+
+@q A learner says: *“After `const b = a;` where `a` is an array, changing `b` won’t affect `a`, because I made a copy.”* What’s wrong?
+- [ ] Nothing, that’s correct
+- [x] Objects and arrays are shared by reference: `a` and `b` point to the same array
+- [ ] `const` arrays can’t change
+- [ ] Arrays can’t be assigned to variables
+@why Assigning an object or array copies the *reference*, not the contents. Use `[...a]` for a (shallow) copy. This is where the “box” analogy breaks down.
+
+@q A learner says: *“The computer will understand what I meant even if I make a small typo.”* What’s the best response?
+- [ ] Yes, modern JavaScript fixes typos automatically
+- [x] Computers follow instructions literally and can’t guess intent; errors point to exactly where they got confused
+- [ ] Only in strict mode
+- [ ] Typos only matter in strings
+@why Building the “computer is a literal machine” mental model early prevents a lot of frustration.
+
+@q A learner thinks the code after `setTimeout(fn, 1000)` waits one second before running. What do they misunderstand?
+- [ ] How milliseconds work
+- [x] `setTimeout` schedules the callback and returns immediately; the following code runs straight away
+- [ ] That setTimeout needs a promise
+- [ ] Nothing, they’re right
+@why Asynchronous functions don’t block. This misconception causes most beginner async bugs.
+
+@q A learner says: *“A function runs as soon as I define it.”* What’s the misconception?
+- [ ] None, that’s true
+- [x] Defining a function only creates it; the body runs each time the function is called
+- [ ] Functions only run in the browser
+- [ ] Functions run when the page loads
+@why A definition is like writing down a recipe; calling it is cooking. Tracing the order of execution with them helps.
+
+@q A learner writes `if (age > 12) {...} else if (age > 18) {...}` and is confused that the adult branch never runs. How do you explain it?
+- [ ] Use a switch instead
+- [x] Only the first true condition runs, and any age over 18 is also over 12. Put the most specific condition first
+- [ ] Add more brackets
+- [ ] Use `>=` instead of `>`
+@why A great moment for a prediction question: “what does this print for age 30?”
+
+@q What’s the most effective way to check whether learners understood a new concept?
+- [ ] Ask “Does everyone understand?”
+- [ ] Assume that silence means yes
+- [x] Ask them to predict what a short snippet will print, then run it
+- [ ] Give a long lecture to be safe
+@why Prediction questions reveal the actual mental model; “any questions?” rarely does.
+
+## LESSON code-review | code | Review and refactor a beginner’s code
+Code that **works** isn’t finished. It also needs to be **readable**. Reviewing code and suggesting improvements is part of every developer’s job, and an important teaching skill.
+
+**Refactoring** means improving the structure of code **without changing what it does**. Common improvements:
+
+- Clear names instead of `x`, `d`, `temp2`.
+- `const`/`let` instead of `var`.
+- Array methods (`filter`, `map`, `reduce`) instead of manual loops, where they’re clearer.
+- Removing duplicated code.
+- Returning early instead of deep nesting.
+- `===` instead of `==`.
+
+The function on the right works, but it’s hard to read. Refactor it. The checks verify that it **still behaves the same** and that you removed the worst habits.
+@task
+Refactor `f` into a function called `summariseOrders(orders)` that does exactly the same thing: it returns the total value (price × qty) of orders whose status is `"paid"`, plus how many there were, as `{ count, total }`. Requirements:
+
+- No `var` and no `==` in your function.
+- Use array methods instead of the `for` loop.
+- Use clear variable names.
+@starter
+function f(x) {
+  var t = 0;
+  var c = 0;
+  for (var i = 0; i < x.length; i++) {
+    if (x[i].status == "paid") {
+      var temp = x[i].price * x[i].qty;
+      t = t + temp;
+      c = c + 1;
+    }
+  }
+  return { count: c, total: t };
+}
+
+// Write summariseOrders(orders) below, then delete f.
+
+@solution
+function summariseOrders(orders) {
+  const paid = orders.filter(order => order.status === "paid");
+  const total = paid.reduce((sum, order) => sum + order.price * order.qty, 0);
+  return { count: paid.length, total };
+}
+@hint Start with `const paid = orders.filter(order => order.status === "paid");`
+@hint The total is a `reduce` over `paid`, and the count is just `paid.length`.
+@check Same result as the original :: JSON.stringify(summariseOrders([{ status: "paid", price: 10, qty: 2 }, { status: "pending", price: 99, qty: 1 }, { status: "paid", price: 5, qty: 1 }])) === '{"count":2,"total":25}'
+@check Works for an empty list :: JSON.stringify(summariseOrders([])) === '{"count":0,"total":0}'
+@check No var or == :: !/\bvar\b/.test(String(summariseOrders)) && !/[^=!]==[^=]/.test(String(summariseOrders))
+@check Uses array methods, no for loop :: /\.(filter|reduce|map)\(/.test(String(summariseOrders)) && !/\bfor\b/.test(String(summariseOrders))
+
+## LESSON design-exercise | teach | Design your own exercise
+Great teachers write great exercises. Design a short coding exercise that teaches **one** concept from this course (your choice) to a beginner.
+
+Write:
+
+1. The concept, and what the learner should be able to do afterwards.
+2. A one-paragraph explanation with a tiny example.
+3. The exercise task.
+4. Two or three hints, from gentle to specific.
+5. How you would check it’s correct, including at least one edge case.
+6. One common mistake you expect, and how you’d help.
+
+> Bonus: give your exercise to a friend who is learning, or post it in a learning community, and watch how people actually approach it.
+@point Focuses on one clear concept with a stated learning goal
+@point Includes a concrete example in the explanation
+@point Gives progressive hints (gentle first, more specific later)
+@point Includes at least one edge case in the checks
+@point Anticipates a common misconception or mistake
+@minwords 150
+
+## LESSON teach-capstone | teach | Final teach-back: JavaScript in one explanation
+This is the big one. Imagine a smart friend who has never programmed asks: *“So how does JavaScript actually work? What are the main ideas?”*
+
+Write a complete explanation that takes them from zero to a clear mental model of the language. Use analogies and small code examples. Order the ideas so each builds on the last.
+
+When you’re done, read it back. Wherever it feels vague, that’s a topic to revisit. Doing this again in a month and comparing the two versions is a great way to see how far you’ve come.
+@point Values, types and variables (including let/const)
+@point Decisions (if/else, comparisons) and loops
+@point Functions: parameters, return, scope, and functions as values (callbacks)
+@point Arrays and objects, and transforming data with map, filter and reduce
+@point Asynchronous code: why it exists, promises and async/await
+@point How JavaScript connects to web pages (DOM and events)
+@point Uses at least two analogies and at least two code examples
+@minwords 300
+
+## LESSON beyond | read | Your path from here
+You’ve finished the course. Here’s how to keep turning that knowledge into mastery.
+
+### Build portfolio projects (pick 3–5)
+Each one should be something you can show, explain and defend in an interview:
+
+1. **Quiz game:** questions from an array of objects, score tracking, a timer, high scores in localStorage.
+2. **Weather dashboard:** search a city, fetch from a free weather API (Open-Meteo needs no key), show a forecast, handle errors and loading states.
+3. **Budget tracker:** add income and expenses, categories, totals, filters and a chart.
+4. **A browser game:** Snake, Breakout or Memory, using the `<canvas>` element or DOM elements. Games are great practice for loops, state and events.
+5. **Something only you would build:** a tool for your hobby, job or family. Personal projects are the most motivating and the most memorable in interviews.
+
+For each project: plan it first, use Git from the first line, put it on GitHub Pages, and write a README explaining what it does and what you learned.
+
+### Choose a direction
+| Direction | Learn next |
+|---|---|
+| Front-end (websites and apps) | HTML and CSS in depth, then **React** (or Vue/Svelte), then **TypeScript** |
+| Back-end (servers, APIs, databases) | **Node.js**, **Express**, SQL databases (**PostgreSQL**), REST APIs, authentication |
+| Full-stack | Both of the above; frameworks like **Next.js** |
+| Mobile | **React Native** |
+| Computer science foundations | **CS50x**, then algorithms and data structures more deeply |
+
+### Free curricula to continue with
+- [The Odin Project](https://www.theodinproject.com), a full-stack JavaScript path, project-based.
+- [freeCodeCamp](https://www.freecodecamp.org/learn), with certifications in front-end, back-end and more.
+- [CS50x](https://cs50.harvard.edu/x/), Harvard’s legendary introduction to computer science.
+- [javascript.info](https://javascript.info), to read cover to cover as a reference.
+- [Exercism](https://exercism.org/tracks/javascript), for practice with free mentoring.
+
+### Teach to master it
+- Help others in communities (The Odin Project Discord, freeCodeCamp forum, r/learnjavascript).
+- Write short blog posts explaining one concept each, such as “Closures explained with a backpack”.
+- Mentor someone just starting. Use the teaching techniques from this stage.
+- Keep using **Review** here. Spaced repetition for a few minutes a day keeps the fundamentals sharp.
+
+> The gap between “I finished a course” and “I’m a programmer” is filled by building things. Start your first project this week, even if it’s small.
+
+## LESSON final-exam | quiz | Final exam
+Fifteen questions across the whole course. You need 70% to pass. Take your time and trace the code on paper where it helps.
+
+@q What does this print?
+```js
+let a = "3";
+let b = 4;
+console.log(a + b, a * b);
+```
+- [ ] 7 12
+- [x] 34 12
+- [ ] 34 34
+- [ ] 7 34
+@why `+` with a string joins text ("34"); `*` converts to numbers (12).
+
+@q What is `x` after this runs?
+```js
+let x = 0;
+for (let i = 0; i < 4; i++) {
+  if (i === 2) continue;
+  x += i;
+}
+```
+- [ ] 6
+- [x] 4
+- [ ] 3
+- [ ] 2
+@why i goes 0, 1, 2, 3, but 2 is skipped: 0 + 1 + 3 = 4.
+
+@q What does `[1, 2, 3, 4].filter(n => n % 2).map(n => n * 10)` return?
+- [ ] [20, 40]
+- [x] [10, 30]
+- [ ] [10, 20, 30, 40]
+- [ ] 40
+@why `n % 2` is 1 (truthy) for odd numbers, so filter keeps 1 and 3; map multiplies them by 10.
+
+@q What does this print?
+```js
+const user = { name: "Ana" };
+const copy = user;
+copy.name = "Ben";
+console.log(user.name);
+```
+- [ ] Ana
+- [x] Ben
+- [ ] undefined
+- [ ] An error
+@why Objects are shared by reference: `copy` and `user` are the same object.
+
+@q What does this print?
+```js
+function outer() {
+  let count = 0;
+  return () => { count += 2; return count; };
+}
+const f = outer();
+f();
+console.log(f());
+```
+- [ ] 2
+- [x] 4
+- [ ] 0
+- [ ] undefined
+@why The closure keeps `count` between calls: 2, then 4.
+
+@q Which loop runs forever?
+- [ ] `for (let i = 0; i < 3; i++) {}`
+- [x] `let i = 0; while (i < 3) { console.log(i); }`
+- [ ] `for (const x of [1, 2]) {}`
+- [ ] `let i = 5; while (i > 0) { i--; }`
+@why Nothing in the second loop changes `i`, so `i < 3` never becomes false.
+
+@q What does `typeof []` give?
+- [ ] "array"
+- [x] "object"
+- [ ] "list"
+- [ ] "undefined"
+@why Arrays are a kind of object in JavaScript. Use `Array.isArray(x)` to check for an array.
+
+@q What is logged, in order?
+```js
+console.log("a");
+setTimeout(() => console.log("b"), 0);
+Promise.resolve().then(() => console.log("c"));
+console.log("d");
+```
+- [ ] a b c d
+- [ ] a d b c
+- [x] a d c b
+- [ ] a c d b
+@why Synchronous code first (a, d), then promise callbacks (c), then timers (b).
+
+@q An async function `load()` might reject. What’s the correct way to handle that inside another async function?
+- [ ] `const data = load(); if (data.error) {...}`
+- [x] `try { const data = await load(); } catch (e) {...}`
+- [ ] `load().error(e => ...)`
+- [ ] It can’t be handled
+@why `await` turns a rejection into a thrown error, which `try...catch` handles.
+
+@q What is the time complexity of finding an item in a sorted array with binary search?
+- [ ] O(n²)
+- [ ] O(n)
+- [x] O(log n)
+- [ ] O(1)
+@why Each comparison halves the remaining range.
+
+@q What does `[..."hello"].reverse().join("")` give?
+- [ ] "hello"
+- [x] "olleh"
+- [ ] ["o","l","l","e","h"]
+- [ ] An error
+@why Spreading a string gives an array of characters; reverse and join build the reversed string.
+
+@q In a class, what does `this` refer to inside a method called as `dog.bark()`?
+- [ ] The class itself
+- [x] The `dog` instance
+- [ ] The bark function
+- [ ] The global object
+@why `this` is the object the method was called on.
+
+@q What is the best first step when your code gives a wrong answer with no error?
+- [ ] Rewrite everything from scratch
+- [x] Log the values at key points to find where they first differ from what you expect
+- [ ] Ask someone to fix it immediately
+- [ ] Add more code
+@why Checking assumptions with logs (or breakpoints) narrows down where the bug is.
+
+@q Why use `textContent` instead of `innerHTML` for user input?
+- [ ] It’s shorter
+- [x] It prevents user input from being interpreted as HTML or scripts (XSS)
+- [ ] innerHTML is deprecated
+- [ ] textContent supports more languages
+@why Treating user input as plain text is a basic web security rule.
+
+@q As a teacher, what is the most effective way to check whether a learner understands `return`?
+- [ ] Ask “do you understand return?”
+- [x] Show a short function and ask them to predict what a variable will hold after calling it
+- [ ] Give them the definition to memorise
+- [ ] Move on and hope
+@why Prediction questions expose the learner’s real mental model.
+
+# GLOSSARY
+Algorithm :: A step-by-step method for solving a problem, such as binary search or merge sort.
+API :: Application Programming Interface: a defined way for programs to talk to each other. A web API lets your code request data from a server, usually as JSON.
+Argument :: The actual value you pass to a function when calling it. In `greet("Ana")`, `"Ana"` is the argument.
+Array :: An ordered list of values, written `[1, 2, 3]`. Items are accessed by index, starting at 0.
+Arrow function :: A short way to write a function: `const double = n => n * 2;`
+Assignment :: Storing a value in a variable with `=`. Not the same as comparing (`===`).
+Async / await :: Syntax for writing promise-based code that reads top to bottom. `await` pauses an `async` function until a promise settles.
+Asynchronous :: Code that starts a slow task and continues without waiting; the result is handled later through callbacks, promises or `await`.
+Base case :: In recursion, the simplest input that is answered directly, which stops the function calling itself.
+Big O notation :: A way to describe how an algorithm’s running time grows as the input grows, such as O(n) or O(n²).
+Boolean :: A value that is either `true` or `false`.
+Bug :: A mistake that makes a program behave differently from what was intended.
+Callback :: A function passed to another function to be called later, such as the function given to `map` or `addEventListener`.
+camelCase :: The naming style for JavaScript variables and functions: `firstName`, `totalPrice`.
+Class :: A blueprint for creating objects that share the same structure and methods.
+Closure :: A function that remembers the variables from the scope where it was created, even after that scope has finished.
+Comment :: Text in code that JavaScript ignores, written after `//` or between `/*` and `*/`.
+Commit :: A saved snapshot of your project in Git, with a message describing the change.
+Conditional :: Code that runs only if a condition is true, such as `if`, `else`, `switch` or the ternary operator.
+Console :: The output area where `console.log` prints, and where errors appear. In a browser, open it with F12.
+Constructor :: The special method in a class that sets up each new instance when you use `new`.
+Debugging :: Finding and fixing the cause of a bug.
+Destructuring :: Unpacking values from arrays or objects into variables: `const [a, b] = list;`
+DOM :: Document Object Model: the browser’s tree of objects representing a web page, which JavaScript can read and change.
+Edge case :: An unusual input at the limits of what a program handles, like an empty list, zero or a very large number.
+Element :: A piece of a web page defined by an HTML tag, such as `<button>` or `<h1>`.
+Event :: Something that happens on a web page, such as a click, key press or form submission.
+Event listener :: A callback registered with `addEventListener` that runs when an event happens.
+Event loop :: The mechanism that lets single-threaded JavaScript run waiting tasks (timers, promise callbacks) one at a time once the current code finishes.
+Exception :: An error that is thrown and can be caught with `try...catch`.
+Expression :: Any piece of code that produces a value: `2 + 3`, `name`, `isAdult && hasTicket`.
+Falsy :: A value treated as false in a condition: `false`, `0`, `""`, `null`, `undefined` and `NaN`.
+Function :: A named, reusable block of code that can take inputs (parameters) and return an output.
+Git :: A version control system that tracks changes to your code over time.
+GitHub :: A website for hosting Git repositories and collaborating on code.
+Hash map :: A data structure (like JavaScript objects, `Map` and `Set`) that looks up values by key almost instantly.
+Higher-order function :: A function that takes a function as an argument or returns one.
+HTML :: The language that describes the structure and content of web pages.
+Index :: The position of an item in an array or string, starting at 0.
+Infinite loop :: A loop whose stop condition never becomes false, so it runs forever.
+Inheritance :: A class extending another class to reuse and customise its behaviour (`class Cat extends Animal`).
+Instance :: One object created from a class with `new`.
+Iteration :: One pass through a loop; also the general act of looping.
+JSON :: JavaScript Object Notation: a text format for data, used by most web APIs. Convert with `JSON.stringify` and `JSON.parse`.
+Loop :: Code that repeats, such as `for`, `while` or `for...of`.
+Method :: A function that belongs to an object, called with a dot: `"hi".toUpperCase()`.
+Module :: A file that exports some values and imports others, keeping everything else private.
+Mutation :: Changing an existing value in place, such as `push` changing an array, rather than creating a new one.
+NaN :: “Not a Number”: the result of impossible maths like `"abc" * 2`.
+Node.js :: A program that runs JavaScript outside the browser, on computers and servers.
+npm :: Node’s package manager, for installing libraries other people have written.
+null :: A value meaning “intentionally empty”.
+Object :: A collection of named properties (key–value pairs) describing one thing: `{ name: "Ana", age: 30 }`.
+Off-by-one error :: A bug where a loop or index goes one step too far or stops one step early.
+Operator :: A symbol that performs an operation: `+`, `===`, `&&`, `%`.
+Parameter :: A placeholder name for a function’s input, written in its definition: `function greet(name)`.
+Promise :: An object representing a value that will be available later, which is either fulfilled or rejected.
+Property :: A named value stored in an object, accessed with `obj.key` or `obj["key"]`.
+Pseudocode :: The steps of a solution written in plain language before writing real code.
+Recursion :: A function solving a problem by calling itself on a smaller version of it.
+Refactoring :: Improving the structure and readability of code without changing what it does.
+Reference :: How objects and arrays are stored: variables hold a reference (pointer) to them, so two variables can share one object.
+Regular expression :: A pattern for matching text, such as `/\d+/g`.
+Return value :: The value a function hands back to its caller with `return`.
+Scope :: The region of code where a variable exists and can be used.
+Set :: A collection of unique values.
+Spread syntax :: `...` expanding an array or object into individual items: `[...a, ...b]`.
+Stack :: A last-in, first-out data structure, like a pile of plates.
+Queue :: A first-in, first-out data structure, like a line of people.
+String :: A piece of text, written in quotes: `"hello"`.
+Syntax :: The grammar rules of a programming language.
+Template literal :: A string in backticks that can include values with `${ }`.
+Ternary operator :: A compact if/else that produces a value: `condition ? a : b`.
+this :: Inside a method, the object the method was called on.
+Truthy :: Any value that counts as true in a condition (everything that isn’t falsy).
+Type :: The kind of a value, such as string, number, boolean, object or undefined.
+Type coercion :: JavaScript automatically converting a value from one type to another, as in `"5" + 1` giving `"51"`.
+TypeScript :: JavaScript with type annotations that catch many errors before the code runs.
+undefined :: The value of something that hasn’t been given a value.
+Variable :: A named container for a value, created with `let` or `const`.
+Version control :: Tracking changes to files over time so you can review history and undo mistakes. Git is the most popular tool.

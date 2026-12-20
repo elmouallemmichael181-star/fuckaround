@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero to JavaScript Teacher</title>
+<style>
+  :root{
+    --bg:#151a23; --panel:#1c2230; --panel2:#232b3b; --line:#2b3445;
+    --ink:#e4e7ee; --dim:#98a1b3; --up:#7cc6a4; --dn:#e88b7f; --acc:#9cc2ff; --warn:#e8c77f;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+  button{font:inherit;color:inherit;cursor:pointer}
+  a{color:var(--acc)}
+  code{font-family:var(--mono);font-size:.88em;background:var(--panel2);padding:.1em .35em;border-radius:4px}
+  pre{font-family:var(--mono);font-size:13px;line-height:1.55;background:#121722;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow:auto;margin:12px 0}
+  pre code{background:none;padding:0;font-size:inherit}
+  .tip{background:rgba(156,194,255,.08);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:8px 12px;margin:14px 0}
+  .tip p{margin:4px 0}
+  table{border-collapse:collapse;margin:12px 0;font-size:14px} td,th{border:1px solid var(--line);padding:5px 9px;text-align:left} th{background:var(--panel2)}
+
+  header{display:flex;align-items:center;gap:12px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+  header h1{font-size:16px;margin:0;font-weight:650;white-space:nowrap;cursor:pointer}
+  header h1 span{color:var(--acc)}
+  .progress{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+  .bar{flex:1;max-width:240px;height:7px;background:var(--line);border-radius:9px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--up);width:0;transition:width .4s}
+  .progress small{color:var(--dim);white-space:nowrap}
+  .menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:7px;padding:3px 9px}
+
+  .app{flex:1;display:flex;min-height:0}
+  nav{width:270px;flex-shrink:0;border-right:1px solid var(--line);overflow:auto;padding:8px 8px 30px;background:var(--panel)}
+  nav .top button{font-weight:550}
+  nav button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:6px 8px;color:var(--dim);font-size:14px;line-height:1.35}
+  nav button:hover{background:var(--panel2);color:var(--ink)}
+  nav button.on{background:var(--panel2);color:var(--ink)}
+  nav .stage{margin-top:8px}
+  nav .stage>button{color:var(--ink);font-weight:600;font-size:13.5px}
+  nav .stage>button small{margin-left:auto;color:var(--dim);font-weight:400}
+  nav .stage .items{display:none;padding-left:6px}
+  nav .stage.open .items{display:block}
+  nav .chev{width:14px;color:var(--dim);transition:transform .15s;flex-shrink:0}
+  nav .stage.open .chev{transform:rotate(90deg)}
+  nav .dot{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:10px;flex-shrink:0}
+  nav .done .dot{background:var(--up);border-color:var(--up);color:#10251b;font-weight:700}
+  nav .k{font-size:10px;color:#6c7890;margin-left:auto;text-transform:uppercase;letter-spacing:.05em}
+
+  main{flex:1;display:grid;grid-template-columns:minmax(300px,1fr) minmax(340px,1.1fr);min-width:0;min-height:0}
+  main.solo{grid-template-columns:1fr}
+  main.solo .work{display:none}
+  main.solo .lesson{border-right:0}
+  main.solo .lesson>.inner{max-width:780px;margin:0 auto}
+  .lesson{overflow:auto;padding:22px 26px 60px;border-right:1px solid var(--line);min-width:0}
+  .kicker{color:var(--acc);font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .lesson h2{margin:4px 0 14px;font-size:25px;line-height:1.25}
+  .lesson h3{font-size:16px;margin:24px 0 6px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:20px}
+  .box.task{border-left:3px solid var(--acc)}
+  .box>h3:first-child{margin-top:0}
+  .checks{list-style:none;padding:0;margin:10px 0 0}
+  .checks li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;color:var(--dim);font-size:14px}
+  .checks li b{width:18px;flex-shrink:0;text-align:center}
+  .checks li.pass{color:var(--up)} .checks li.fail{color:var(--dn)}
+  .checks li .why{display:block;color:var(--dim);font-size:12.5px;font-family:var(--mono)}
+  .row{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .ghost{background:none;border:1px solid var(--line);border-radius:7px;padding:5px 11px;color:var(--dim);font-size:13.5px}
+  .ghost:hover:not(:disabled){color:var(--ink);border-color:var(--dim)}
+  .ghost:disabled{opacity:.5;cursor:default}
+  .primary{background:var(--acc);color:#0e1626;border:0;border-radius:8px;padding:8px 16px;font-weight:650}
+  .primary:disabled{opacity:.45;cursor:default}
+  .good{color:var(--up)} .bad{color:var(--dn)} .muted{color:var(--dim)}
+  .hint{background:var(--panel2);border-radius:8px;padding:9px 12px;margin-top:10px;font-size:14px;color:var(--warn)}
+  .nextnav{display:flex;justify-content:space-between;margin-top:30px;gap:10px}
+  .links{margin:6px 0 0;padding-left:18px} .links li{margin:3px 0} .links .src{color:var(--dim);font-size:12.5px}
+
+  /* quiz */
+  .q{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:14px 0}
+  .q .qt{font-weight:600;margin-bottom:8px}
+  .q .qt p{margin:0 0 6px}
+  .q .opt{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14.5px}
+  .q .opt:hover:not(:disabled){border-color:var(--dim)}
+  .q .opt:disabled{cursor:default}
+  .q .opt.right{border-color:var(--up);background:rgba(124,198,164,.12)}
+  .q .opt.wrong{border-color:var(--dn);background:rgba(232,139,127,.12)}
+  .q .expl{margin-top:8px;font-size:14px;color:var(--dim)}
+  .q .expl p{margin:4px 0}
+
+  /* teach */
+  .teach textarea{width:100%;min-height:200px;background:#121722;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:15px/1.6 system-ui,sans-serif;padding:10px 12px;resize:vertical;white-space:pre-wrap}
+  .points label{display:flex;gap:9px;align-items:flex-start;padding:4px 0;font-size:14.5px;cursor:pointer}
+  .points input{margin-top:5px}
+
+  /* home */
+  .hero{padding:8px 0 4px}
+  .hero h2{font-size:30px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:16px 0}
+  .steps div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--dim)}
+  .steps b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
+  .path{display:grid;gap:10px;margin-top:14px}
+  .scard{display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
+  .scard:hover{border-color:var(--dim)}
+  .scard .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-weight:700;flex-shrink:0}
+  .scard.complete .num{background:var(--up);color:#10251b}
+  .scard .t{font-weight:600}
+  .scard .g{color:var(--dim);font-size:13.5px}
+  .scard .mini{width:80px;height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin-left:auto;flex-shrink:0}
+  .scard .mini i{display:block;height:100%;background:var(--up)}
+  .gloss dt{font-weight:650;margin-top:12px} .gloss dd{margin:2px 0 0;color:var(--dim)}
+  input.search{width:100%;background:#121722;border:1px solid var(--line);border-radius:8px;color:var(--ink);font:inherit;padding:8px 12px}
+
+  /* work pane */
+  .work{display:flex;flex-direction:column;min-height:0;min-width:0}
+  .toolbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .toolbar .file{font-family:var(--mono);font-size:12.5px;color:var(--dim);margin-right:auto}
+  .run{background:var(--acc);color:#0e1626;border:0;border-radius:7px;padding:6px 14px;font-weight:650}
+  .run:disabled{opacity:.6;cursor:wait}
+  kbd{font-family:var(--mono);font-size:11px;opacity:.7}
+  .editor{flex:1.4;display:flex;min-height:200px;overflow:hidden;background:#121722}
+  .gutter{padding:12px 8px 12px 0;text-align:right;color:#4d586d;font:13.5px/1.6 var(--mono);user-select:none;min-width:40px;overflow:hidden;white-space:pre}
+  .editor textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:var(--ink);font:13.5px/1.6 var(--mono);padding:12px 12px 12px 6px;tab-size:2;white-space:pre;overflow:auto}
+  .outhead{display:flex;align-items:center;justify-content:space-between;padding:5px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em}
+  .output{flex:1;overflow:auto;padding:10px 12px;font:13px/1.55 var(--mono);background:#121722;min-height:110px}
+  .output div{white-space:pre-wrap;word-break:break-word;padding:1px 0}
+  .output .err{color:var(--dn)} .output .warn{color:var(--warn)} .output .muted{color:#5d6880}
+  .banner{margin:10px 0 2px;padding:10px 12px;border-radius:8px;background:rgba(124,198,164,.12);border:1px solid rgba(124,198,164,.4);color:var(--up);font-family:system-ui,sans-serif;font-size:14px}
+
+  @media (max-width:900px){
+    .menu-btn{display:block}
+    nav{position:fixed;top:47px;bottom:0;left:0;z-index:5;transform:translateX(-100%);transition:transform .2s;box-shadow:4px 0 20px rgba(0,0,0,.4)}
+    nav.open{transform:none}
+    main,main.solo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;overflow:auto}
+    .lesson{padding:18px 16px 40px}
+    header{gap:8px;padding:8px 10px}
+    header h1{font-size:14px}
+    .progress small{font-size:11px}
+    .hero h2{font-size:24px}
+    .lesson{border-right:0;border-bottom:1px solid var(--line);overflow:visible}
+    .work{min-height:560px}
+    .progress .bar{display:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <button class="menu-btn" id="menuBtn" aria-label="Lessons">☰</button>
+  <h1 id="logo">Zero to <span>JavaScript Teacher</span></h1>
+  <div class="progress"><div class="bar"><i id="barFill"></i></div><small id="progressText"></small></div>
+</header>
+<div class="app">
+  <nav id="nav"></nav>
+  <main id="main" class="solo">
+    <section class="lesson" id="lesson"><div class="inner" id="inner"></div></section>
+    <section class="work">
+      <div class="toolbar">
+        <span class="file" id="fileName">main.js</span>
+        <button class="ghost" id="resetBtn" title="Restore the starting code">Reset</button>
+        <button class="run" id="runBtn">▶ Run <kbd>Ctrl+Enter</kbd></button>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter">1</div>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor"></textarea>
+      </div>
+      <div class="outhead"><span>Output</span><button class="ghost" id="clearBtn" style="padding:1px 8px;font-size:12px">Clear</button></div>
+      <div class="output" id="output"></div>
+    </section>
+  </main>
+</div>
+
+<script src="course.js"></script>
+<script>
+/* =================================================================
+   Engine. Course content lives in course.js (built from src/*.txt
+   by build.js). Lesson kinds: read, code, quiz, teach.
+================================================================= */
+const COURSE = window.COURSE;
+const STAGES = COURSE.stages;
+const ALL = [];                       // every lesson in order
+STAGES.forEach((s, si) => s.lessons.forEach(l => { l.stage = s; l.si = si; ALL.push(l); }));
+const byId = Object.fromEntries(ALL.map(l => [l.id, l]));
+
+/* ---------------- Saved state ---------------- */
+const STORE_KEY = 'zero-to-js-v1';
+const store = (() => {
+  try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return localStorage; }
+  catch { const m = {}; return { getItem: k => m[k] ?? null, setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; }
+})();
+let state;
+try { state = JSON.parse(store.getItem(STORE_KEY)) || {}; } catch { state = {}; }
+for (const k of ['done', 'code', 'teach', 'ticks', 'missed', 'openStages']) state[k] ??= {};
+state.view ??= 'home';
+let saveTimer = null;
+const flush = () => { clearTimeout(saveTimer); saveTimer = null; try { store.setItem(STORE_KEY, JSON.stringify(state)); } catch {} };
+// typing in the editor is debounced; everything else is written at once
+const save = (debounce = false) => { if (!debounce) return flush(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); };
+addEventListener('pagehide', () => { if (saveTimer) flush(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) flush(); });
+
+/* ---------------- Helpers ---------------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const stageDone = s => s.lessons.filter(l => state.done[l.id]).length;
+const firstOpen = () => ALL.find(l => !state.done[l.id]);
+const KIND = { read: 'Read', code: 'Code', quiz: 'Quiz', teach: 'Teach', project: 'Project' };
+
+const main = $('main'), inner = $('inner'), lessonEl = $('lesson'), nav = $('nav');
+const codeEl = $('code'), gutter = $('gutter'), out = $('output');
+let view = null;          // {type:'home'|'stage'|'lesson'|'review'|'glossary'|'play', ...}
+let hintsShown = 0;
+
+/* ---------------- Navigation ---------------- */
+function renderNav() {
+  const cur = view && view.type === 'lesson' ? view.lesson.id : null;
+  let h = '<div class="top">';
+  h += navBtn('home', '🏠', 'Home &amp; learning path');
+  h += navBtn('review', '🔁', 'Review (spaced practice)');
+  h += navBtn('glossary', '📖', 'Glossary');
+  h += navBtn('play', '🧪', 'Playground');
+  h += '</div>';
+  STAGES.forEach((s, si) => {
+    const open = state.openStages[s.id] ?? (view && (view.stage === s || (view.lesson && view.lesson.stage === s)));
+    h += `<div class="stage ${open ? 'open' : ''}" data-stage="${s.id}">
+      <button data-toggle="${s.id}"><span class="chev">▸</span>${esc(s.title)}<small>${stageDone(s)}/${s.lessons.length}</small></button><div class="items">
+      <button data-stagepage="${s.id}" class="${view && view.type === 'stage' && view.stage === s ? 'on' : ''}"><span class="dot">i</span>Stage overview</button>`;
+    s.lessons.forEach(l => {
+      const cls = (state.done[l.id] ? 'done ' : '') + (l.id === cur ? 'on' : '');
+      h += `<button class="${cls}" data-id="${l.id}"><span class="dot">${state.done[l.id] ? '✓' : ''}</span>${esc(l.title)}<span class="k">${KIND[l.kind]}</span></button>`;
+    });
+    h += '</div></div>';
+  });
+  nav.innerHTML = h;
+  const n = ALL.filter(l => state.done[l.id]).length;
+  $('barFill').style.width = (n / ALL.length * 100) + '%';
+  $('progressText').textContent = `${n} / ${ALL.length} steps · ${Math.round(n / ALL.length * 100)}%`;
+}
+function navBtn(type, icon, label) {
+  return `<button data-view="${type}" class="${view && view.type === type ? 'on' : ''}"><span class="dot" style="border:0">${icon}</span>${label}</button>`;
+}
+nav.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.toggle) {
+    const s = STAGES.find(x => x.id === b.dataset.toggle);
+    const el = b.parentElement; const open = !el.classList.contains('open');
+    el.classList.toggle('open', open); state.openStages[s.id] = open; save(); return;
+  }
+  if (b.dataset.view) go({ type: b.dataset.view });
+  else if (b.dataset.stagepage) go({ type: 'stage', stage: STAGES.find(x => x.id === b.dataset.stagepage) });
+  else if (b.dataset.id) go({ type: 'lesson', lesson: byId[b.dataset.id] });
+});
+inner.addEventListener('click', e => {
+  const b = e.target.closest('[data-go],[data-gostage]'); if (!b) return;
+  if (b.dataset.go) go({ type: 'lesson', lesson: byId[b.dataset.go] });
+  else go({ type: 'stage', stage: STAGES.find(x => x.id === b.dataset.gostage) });
+});
+
+function go(v) {
+  view = v;
+  state.view = v.type === 'lesson' ? 'l:' + v.lesson.id : v.type === 'stage' ? 's:' + v.stage.id : v.type;
+  if (v.type === 'lesson') state.openStages[v.lesson.stage.id] = true;
+  if (v.type === 'stage') state.openStages[v.stage.id] = true;
+  save();
+  hintsShown = 0;
+  const L = v.lesson;
+  const split = v.type === 'play' || (L && (L.kind === 'code' || L.kind === 'project' || (L.kind === 'read' && L.try)));
+  main.classList.toggle('solo', !split);
+  if (split) {
+    const key = v.type === 'play' ? '__play' : L.id;
+    const start = v.type === 'play' ? PLAY_START : (L.starter ?? L.try ?? '');
+    setCode(state.code[key] ?? start);
+    $('fileName').textContent = v.type === 'play' ? 'playground.js' : L.id + '.js';
+    out.innerHTML = '<div class="muted">Press Run (or Ctrl+Enter) to see what your code prints.</div>';
+  }
+  ({ home: renderHome, stage: renderStage, lesson: renderLesson, review: renderReview, glossary: renderGlossary, play: renderPlay })[v.type]();
+  renderNav();
+  lessonEl.scrollTop = 0; main.scrollTop = 0;
+  nav.classList.remove('open');
+}
+
+/* ---------------- Home ---------------- */
+function renderHome() {
+  const next = firstOpen();
+  const n = ALL.filter(l => state.done[l.id]).length;
+  inner.innerHTML = `<div class="hero">
+    <div class="kicker">${n ? 'Welcome back' : 'Start here'}</div>
+    <h2>From zero to teaching JavaScript</h2>
+    <p>This is a complete path for someone who has <b>never written a line of code</b>. Every idea is explained in plain language, you practise it straight away in a real code editor, and the app checks your work. By the end you will be able to build programs on your own <i>and</i> explain how they work to someone else, which is the real test of mastery.</p>
+    <div class="row">${next ? `<button class="primary" data-go="${next.id}">${n ? 'Continue: ' + esc(next.title) : 'Start lesson 1'} →</button>` : '<span class="good">🎓 You completed every step. Head to Review to stay sharp.</span>'}</div>
+  </div>
+  <h3>How each stage works</h3>
+  <div class="steps">
+    <div><b>1 · Read</b>Short explanations with examples you can run.</div>
+    <div><b>2 · Code</b>Write real code. Automatic checks tell you what works.</div>
+    <div><b>3 · Quiz</b>Check you understood, with an explanation for every answer.</div>
+    <div><b>4 · Teach it back</b>Explain the idea in your own words, like you’re teaching a friend.</div>
+    <div><b>5 · Review</b>Old questions come back, the ones you missed most often first.</div>
+  </div>
+  <div class="tip"><p><b>Tips that matter more than talent:</b> type the code yourself instead of copying it, practise a little every day (20–30 minutes beats one long session a week), and when you get stuck try for 10 minutes before you look at a hint. Being stuck is normal: it is how programming feels, even for experts.</p></div>
+  <h3>Your learning path</h3>
+  <div class="path">${STAGES.map((s, i) => {
+    const d = stageDone(s), t = s.lessons.length;
+    return `<button class="scard ${d === t ? 'complete' : ''}" data-gostage="${s.id}">
+      <span class="num">${d === t ? '✓' : i}</span>
+      <span><span class="t">${esc(s.title)}</span><br><span class="g">${esc(s.goal)}</span></span>
+      <span class="mini"><i style="width:${d / t * 100}%"></i></span></button>`;
+  }).join('')}</div>
+  <p class="muted" style="margin-top:30px;font-size:13px">Progress is saved in this browser only. <button class="ghost" id="resetAll" style="font-size:12px;padding:2px 8px">Reset all progress</button></p>`;
+  $('resetAll').onclick = () => {
+    if (!confirm('Erase all progress, saved code and notes in this browser? This cannot be undone.')) return;
+    store.removeItem(STORE_KEY); location.reload();
+  };
+}
+
+/* ---------------- Stage overview ---------------- */
+function renderStage() {
+  const s = view.stage, si = STAGES.indexOf(s);
+  const next = s.lessons.find(l => !state.done[l.id]) || s.lessons[0];
+  inner.innerHTML = `<div class="kicker">Stage ${si} of ${STAGES.length - 1}</div>
+    <h2>${esc(s.title)}</h2>
+    <p><b>Goal:</b> ${esc(s.goal)}</p>
+    ${s.intro}
+    <div class="row"><button class="primary" data-go="${next.id}">${stageDone(s) ? 'Continue' : 'Start'}: ${esc(next.title)} →</button></div>
+    <h3>In this stage</h3>
+    <ul class="links">${s.lessons.map(l => `<li>${state.done[l.id] ? '✅' : '◻️'} <a href="#" data-go="${l.id}">${esc(l.title)}</a> <span class="src">${KIND[l.kind]}</span></li>`).join('')}</ul>
+    ${resources(s.resources, 'Go deeper: the best free resources for this stage')}
+    <div class="nextnav">${STAGES[si - 1] ? `<button class="ghost" data-gostage="${STAGES[si - 1].id}">← ${esc(STAGES[si - 1].title)}</button>` : '<span></span>'}${STAGES[si + 1] ? `<button class="ghost" data-gostage="${STAGES[si + 1].id}">${esc(STAGES[si + 1].title)} →</button>` : ''}</div>`;
+  inner.querySelectorAll('a[data-go]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+}
+function resources(list, title) {
+  if (!list || !list.length) return '';
+  return `<div class="box"><h3>${title}</h3><ul class="links">${list.map(r =>
+    `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>${r.note ? ` <span class="src">· ${esc(r.note)}</span>` : ''}</li>`).join('')}</ul></div>`;
+}
+
+/* ---------------- Lessons ---------------- */
+function renderLesson() {
+  const L = view.lesson, i = ALL.indexOf(L), prev = ALL[i - 1], next = ALL[i + 1];
+  const pos = L.stage.lessons.indexOf(L) + 1;
+  let h = `<div class="kicker">${esc(L.stage.title)} · ${pos} of ${L.stage.lessons.length} · ${KIND[L.kind]}</div><h2>${esc(L.title)}</h2>${L.body || ''}`;
+  if (L.kind === 'code' || L.kind === 'project') h += codeTaskHTML(L);
+  if (L.kind === 'read') h += `<div class="row" style="margin-top:22px">${L.try ? '<span class="muted" style="font-size:14px">Run and change the example on the right, then:</span>' : ''}<button class="primary" id="doneBtn">${state.done[L.id] ? '✓ Done' : 'Mark as done'}</button></div>`;
+  if (L.kind === 'quiz') h += '<div id="quiz"></div>';
+  if (L.kind === 'teach') h += teachHTML(L);
+  h += resources(L.links, 'Go deeper');
+  h += `<div class="nextnav">${prev ? `<button class="ghost" data-go="${prev.id}">← ${esc(prev.title)}</button>` : '<span></span>'}${next ? `<button class="ghost" data-go="${next.id}">${esc(next.title)} →</button>` : ''}</div>`;
+  inner.innerHTML = h;
+  if (L.kind === 'read') $('doneBtn').onclick = () => { complete(L); $('doneBtn').textContent = '✓ Done'; if (next) go({ type: 'lesson', lesson: next }); };
+  if (L.kind === 'code' || L.kind === 'project') wireCodeTask(L);
+  if (L.kind === 'quiz') runQuiz($('quiz'), L.questions, L, false);
+  if (L.kind === 'teach') wireTeach(L);
+}
+function complete(L) { if (!state.done[L.id]) { state.done[L.id] = true; save(); renderNav(); } }
+
+function codeTaskHTML(L) {
+  return `<div class="box task"><h3>${L.kind === 'project' ? 'Project brief' : 'Your task'}</h3>${L.task}
+    <ul class="checks" id="checks">${checklist(L)}</ul>
+    <div class="row">
+      ${L.hints.length ? '<button class="ghost" id="hintBtn">Show a hint</button>' : ''}
+      ${L.solution ? '<button class="ghost" id="solBtn">Show solution</button>' : ''}
+    </div><div id="hints"></div></div>`;
+}
+function checklist(L, results) {
+  return L.checks.map((c, i) => {
+    const r = results && results[i];
+    const cls = r ? (r.pass ? 'pass' : 'fail') : '';
+    const why = r && !r.pass && r.error ? `<span class="why">${esc(r.error)}</span>` : '';
+    return `<li class="${cls}"><b>${r ? (r.pass ? '✓' : '✗') : '○'}</b><span>${c.desc}${why}</span></li>`;
+  }).join('');
+}
+function wireCodeTask(L) {
+  const hb = $('hintBtn');
+  if (hb) hb.onclick = () => {
+    if (hintsShown < L.hints.length) hintsShown++;
+    $('hints').innerHTML = L.hints.slice(0, hintsShown).map(t => `<div class="hint">💡 ${t}</div>`).join('');
+    hb.textContent = hintsShown < L.hints.length ? 'Another hint' : 'No more hints';
+    hb.disabled = hintsShown >= L.hints.length;
+  };
+  const sb = $('solBtn');
+  if (sb) sb.onclick = () => {
+    if (!confirm('Replace your code with a model solution? Try the hints first: struggling a little is how it sticks.\n\nTip: after reading it, reset and write it again from memory.')) return;
+    setCode(L.solution); persistCode();
+  };
+}
+
+/* ---------------- Quiz (lessons and review) ---------------- */
+function runQuiz(el, questions, L, isReview) {
+  const qs = questions.map(q => ({ ...q, order: shuffle(q.options.map((_, i) => i)) }));
+  let answered = 0, right = 0;
+  el.innerHTML = qs.map((q, qi) => `<div class="q" data-q="${qi}">
+      <div class="qt">${isReview ? `<div class="muted" style="font-size:12px;font-weight:400">${esc(q.from)}</div>` : ''}${qi + 1}. ${q.q}</div>
+      ${q.order.map(oi => `<button class="opt" data-o="${oi}">${q.options[oi]}</button>`).join('')}
+      <div class="expl" hidden></div></div>`).join('') + '<div id="qres"></div>';
+  el.querySelectorAll('.q').forEach(card => {
+    const q = qs[+card.dataset.q];
+    card.addEventListener('click', e => {
+      const b = e.target.closest('.opt'); if (!b || b.disabled) return;
+      const ok = +b.dataset.o === q.answer;
+      card.querySelectorAll('.opt').forEach(o => { o.disabled = true; if (+o.dataset.o === q.answer) o.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      const ex = card.querySelector('.expl'); ex.hidden = false;
+      ex.innerHTML = `<b class="${ok ? 'good' : 'bad'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${q.why || ''}`;
+      state.missed[q.key] = Math.max(0, (state.missed[q.key] || 0) + (ok ? -1 : 2)); save();
+      answered++; if (ok) right++;
+      if (answered === qs.length) {
+        const pct = Math.round(right / qs.length * 100);
+        const pass = pct >= 70;
+        if (!isReview && pass) complete(L);
+        $('qres').innerHTML = `<div class="box"><h3 class="${pass ? 'good' : 'bad'}">${right} / ${qs.length} correct (${pct}%)</h3>
+          <p>${isReview ? (pass ? 'Nice. Come back tomorrow for another round: spacing out practice is what makes it stick.' : 'The ones you missed will come up more often. Revisit those lessons, then try again.')
+            : pass ? 'Passed. This step is marked done.' : 'You need 70% to pass. Reread the explanations above, then try again: the options are shuffled each time.'}</p>
+          <div class="row"><button class="ghost" id="retake">${isReview ? 'New round' : 'Retake quiz'}</button>
+          ${!isReview && pass && ALL[ALL.indexOf(L) + 1] ? `<button class="primary" data-go="${ALL[ALL.indexOf(L) + 1].id}">Next →</button>` : ''}</div></div>`;
+        $('retake').onclick = () => isReview ? renderReview() : runQuiz(el, questions, L, false);
+      }
+    });
+  });
+}
+
+/* ---------------- Teach it back ---------------- */
+function teachHTML(L) {
+  const ticks = state.ticks[L.id] || [];
+  return `<div class="box teach">
+    <h3>Write your explanation</h3>
+    <p class="muted" style="font-size:14px;margin-top:0">Pretend you’re explaining to a friend who has never coded. Use your own words and an everyday comparison. Write at least ${L.minWords} words.</p>
+    <textarea id="teachText" placeholder="Start typing your explanation…">${esc(state.teach[L.id] || '')}</textarea>
+    <div class="muted" style="font-size:13px" id="wc"></div>
+    <h3>Self-check: did your explanation…</h3>
+    <div class="points">${L.points.map((p, i) => `<label><input type="checkbox" data-p="${i}" ${ticks[i] ? 'checked' : ''}><span>${p}</span></label>`).join('')}</div>
+    <div class="row">
+      <button class="primary" id="teachDone" disabled>${state.done[L.id] ? '✓ Done' : 'Mark as done'}</button>
+      ${L.model ? '<button class="ghost" id="modelBtn">Compare with an example explanation</button>' : ''}
+    </div>
+    <div id="model" hidden class="tip" style="margin-top:14px">${L.model || ''}</div>
+  </div>`;
+}
+function wireTeach(L) {
+  const ta = $('teachText');
+  const check = () => {
+    const words = (ta.value.trim().match(/\S+/g) || []).length;
+    const ticks = [...inner.querySelectorAll('.points input')].map(c => c.checked);
+    state.teach[L.id] = ta.value; state.ticks[L.id] = ticks; save(true);
+    $('wc').textContent = `${words} / ${L.minWords} words`;
+    $('teachDone').disabled = !(words >= L.minWords && ticks.every(Boolean));
+  };
+  ta.addEventListener('input', check);
+  inner.querySelectorAll('.points input').forEach(c => c.addEventListener('change', check));
+  check();
+  $('teachDone').onclick = () => { complete(L); $('teachDone').textContent = '✓ Done'; };
+  if ($('modelBtn')) $('modelBtn').onclick = () => { $('model').hidden = !$('model').hidden; };
+}
+
+/* ---------------- Review ---------------- */
+function renderReview() {
+  const pool = [];
+  ALL.forEach(l => {
+    if (l.kind !== 'quiz') return;
+    const stageStarted = l.stage.lessons.some(x => state.done[x.id]);
+    if (!stageStarted) return;
+    l.questions.forEach(q => pool.push({ ...q, from: `${l.stage.title} · ${l.title}` }));
+  });
+  inner.innerHTML = `<div class="kicker">Spaced practice</div><h2>Review</h2>
+    <p>Memory fades unless you use it. Each round pulls 10 questions from stages you have started, and questions you got wrong before come up more often. A round a day keeps everything fresh.</p><div id="rq"></div>`;
+  if (!pool.length) { $('rq').innerHTML = '<p class="muted">Finish a lesson or two first, then come back here.</p>'; return; }
+  // weighted pick: missed questions get extra tickets
+  const tickets = [];
+  pool.forEach(q => { const w = 1 + 3 * (state.missed[q.key] || 0); for (let i = 0; i < w; i++) tickets.push(q); });
+  const picked = []; const seen = new Set();
+  for (const q of shuffle(tickets)) { if (!seen.has(q.key)) { seen.add(q.key); picked.push(q); } if (picked.length === 10) break; }
+  runQuiz($('rq'), picked, null, true);
+}
+
+/* ---------------- Glossary ---------------- */
+function renderGlossary() {
+  inner.innerHTML = `<div class="kicker">Reference</div><h2>Glossary</h2>
+    <p>Every term used in the course, in plain language. Being able to define these without looking is a good sign you are ready to teach.</p>
+    <input class="search" id="gq" placeholder="Search terms…"><dl class="gloss" id="gl"></dl>`;
+  const draw = () => {
+    const f = $('gq').value.toLowerCase();
+    $('gl').innerHTML = COURSE.glossary.filter(g => (g.term + g.def).toLowerCase().includes(f))
+      .map(g => `<dt>${esc(g.term)}</dt><dd>${g.def}</dd>`).join('') || '<p class="muted">No matches.</p>';
+  };
+  $('gq').oninput = draw; draw();
+}
+
+/* ---------------- Playground ---------------- */
+const PLAY_START = `// The playground: try anything here. Nothing is checked.\nconst langs = ["JavaScript", "Python", "Rust"];\nlangs.forEach((lang, i) => console.log(i + 1, lang));\n`;
+function renderPlay() {
+  inner.innerHTML = `<div class="kicker">Free practice</div><h2>Playground</h2>
+    <p>A scratch space for experiments. Whenever you wonder “what happens if…?”, try it here. Your code is saved.</p>
+    <h3>Things to try</h3>
+    <ul><li><code>typeof null</code>: a famous quirk.</li>
+    <li>Compare <code>[1, 10, 2].sort()</code> with <code>[1, 10, 2].sort((a, b) =&gt; a - b)</code>.</li>
+    <li><code>"5" * 2</code>, <code>"5" + 2</code> and <code>"5" - 2</code>.</li>
+    <li><code>0.1 + 0.2</code>. Why isn’t it exactly 0.3?</li>
+    <li>Write a function that reverses a string, then one that checks for palindromes.</li></ul>
+    <p class="muted">The runner supports <code>await</code>, <code>setTimeout</code> and promises. There is no web page here (no <code>document</code>), so DOM code needs a real HTML file: see the stage on the browser.</p>`;
+}
+
+/* ---------------- Editor ---------------- */
+function setCode(text) { codeEl.value = text; updateGutter(); codeEl.scrollTop = 0; }
+function updateGutter() {
+  const n = codeEl.value.split('\n').length; let s = '';
+  for (let i = 1; i <= n; i++) s += i + '\n';
+  gutter.textContent = s; gutter.scrollTop = codeEl.scrollTop;
+}
+function persistCode() { state.code[view.type === 'play' ? '__play' : view.lesson.id] = codeEl.value; save(true); }
+codeEl.addEventListener('input', () => { updateGutter(); persistCode(); });
+codeEl.addEventListener('scroll', () => { gutter.scrollTop = codeEl.scrollTop; });
+codeEl.addEventListener('keydown', e => {
+  const v = codeEl.value, s = codeEl.selectionStart, end = codeEl.selectionEnd;
+  const lineStart = v.lastIndexOf('\n', s - 1) + 1;
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); return; }
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    if (s === end && !e.shiftKey) { insert('  '); return; }
+    const block = v.slice(lineStart, end);
+    codeEl.setRangeText(e.shiftKey ? block.replace(/^ {1,2}/gm, '') : block.replace(/^/gm, '  '), lineStart, end, 'select');
+    codeEl.dispatchEvent(new Event('input'));
+  } else if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    let indent = v.slice(lineStart, s).match(/^[ \t]*/)[0];
+    const before = v[s - 1], after = v[s];
+    if (/[{[(]/.test(before)) {
+      if ('{}[]()'.includes(before + after) && ({ '{': '}', '[': ']', '(': ')' })[before] === after) {
+        insert('\n' + indent + '  \n' + indent, indent.length + 3); return;
+      }
+      indent += '  ';
+    }
+    insert('\n' + indent);
+  } else if (e.key === '}' && s === end && /^[ ]+$/.test(v.slice(lineStart, s))) {
+    e.preventDefault();
+    codeEl.setRangeText(v.slice(lineStart, s).slice(2) + '}', lineStart, s, 'end');
+    codeEl.dispatchEvent(new Event('input'));
+  }
+});
+function insert(text, caret) {
+  const s = codeEl.selectionStart;
+  codeEl.setRangeText(text, s, codeEl.selectionEnd, 'end');
+  if (caret != null) codeEl.selectionStart = codeEl.selectionEnd = s + caret;
+  codeEl.dispatchEvent(new Event('input'));
+}
+
+/* ---------------- Running code in a Web Worker ----------------
+   Own thread: an endless loop is stopped with terminate() and never
+   freezes the page. Code runs inside an async function, so await
+   works; checks run in the same scope, after the code.            */
+const WORKER_SRC = `
+const fmt = (v, d = 0, seen = new Set()) => {
+  if (typeof v === 'string') return d ? JSON.stringify(v) : v;
+  if (typeof v === 'function') return v.toString().startsWith('class') ? '[class ' + v.name + ']' : '[Function: ' + (v.name || 'anonymous') + ']';
+  if (typeof v === 'bigint') return v + 'n';
+  if (typeof v === 'symbol') return v.toString();
+  if (v === null || typeof v !== 'object') return String(v);
+  if (seen.has(v)) return '[Circular]';
+  if (d > 4) return Array.isArray(v) ? '[Array]' : '[Object]';
+  seen = new Set(seen).add(v);
+  if (v instanceof Error) return v.name + ': ' + v.message;
+  if (v instanceof Promise) return 'Promise { … }';
+  if (v instanceof Date) return v.toISOString();
+  if (Array.isArray(v)) return '[' + v.map(x => fmt(x, d + 1, seen)).join(', ') + ']';
+  if (v instanceof Map) return 'Map(' + v.size + ') {' + [...v].map(([k, x]) => ' ' + fmt(k, d + 1, seen) + ' => ' + fmt(x, d + 1, seen)).join(',') + ' }';
+  if (v instanceof Set) return 'Set(' + v.size + ') {' + [...v].map(x => ' ' + fmt(x, d + 1, seen)).join(',') + ' }';
+  const name = v.constructor && v.constructor !== Object && v.constructor.name ? v.constructor.name + ' ' : '';
+  const keys = Object.keys(v);
+  if (!keys.length) return name + '{}';
+  return name + '{ ' + keys.map(k => (/^[A-Za-z_$][\\\\w$]*$/.test(k) ? k : JSON.stringify(k)) + ': ' + fmt(v[k], d + 1, seen)).join(', ') + ' }';
+};
+const lines = [], __logs = [];
+const push = kind => (...a) => { const t = a.map(x => fmt(x)).join(' '); lines.push({ kind, text: t }); if (kind === 'log') __logs.push(t); };
+console.log = console.info = console.debug = push('log'); console.warn = push('warn'); console.error = push('err');
+console.table = x => push('log')(x);
+const _st = setTimeout, _ct = clearTimeout, _si = setInterval, _ci = clearInterval, live = new Set();
+self.setTimeout = (f, ms, ...a) => { const id = _st(() => { live.delete(id); try { f(...a); } catch (e) { push('err')('Uncaught ' + e); } }, ms); live.add(id); return id; };
+self.clearTimeout = id => { live.delete(id); _ct(id); };
+self.setInterval = (f, ms, ...a) => { const id = _si(() => { try { f(...a); } catch (e) { push('err')('Uncaught ' + e); } }, ms); live.add('i' + id); return id; };
+self.clearInterval = id => { live.delete('i' + id); _ci(id); };
+const AsyncFunction = (async () => {}).constructor;
+onmessage = async (e) => {
+  const { code, tests } = e.data;
+  const testSrc = tests.map(t => '(async () => { try { return { pass: !!(await (' + t + ')) }; } catch (err) { return { pass: false, error: String(err) }; } })()').join(',\\n');
+  let error = null, results = null;
+  try {
+    const fn = new AsyncFunction('__logs', '__code', '"use strict";\\n' + code + '\\n;return Promise.all([' + testSrc + '\\n]);');
+    results = await fn(__logs, code);
+  } catch (err) {
+    error = err && err.name ? err.name + ': ' + err.message : 'Uncaught ' + String(err);
+  }
+  while (live.size) await new Promise(r => _st(r, 15));
+  postMessage({ lines, error, results });
+};`;
+let workerURL = null;
+function execute(code, tests) {
+  return new Promise(resolve => {
+    let w;
+    try { workerURL ??= URL.createObjectURL(new Blob([WORKER_SRC], { type: 'text/javascript' })); w = new Worker(workerURL); }
+    catch (err) { resolve({ lines: [], error: 'Could not start the code runner in this browser: ' + err.message }); return; }
+    const timer = setTimeout(() => { w.terminate(); resolve({ lines: [], error: 'Stopped after 5 seconds. Is there a loop that never ends, or an interval that is never cleared?' }); }, 5000);
+    w.onmessage = e => { clearTimeout(timer); w.terminate(); resolve(e.data); };
+    w.onerror = e => { e.preventDefault(); clearTimeout(timer); w.terminate(); resolve({ lines: [], error: e.message }); };
+    w.postMessage({ code, tests });
+  });
+}
+
+async function run() {
+  const btn = $('runBtn'); btn.disabled = true;
+  const L = view.type === 'lesson' ? view.lesson : null;
+  const checked = L && (L.kind === 'code' || L.kind === 'project');
+  const res = await execute(codeEl.value, checked ? L.checks.map(c => c.test) : []);
+  btn.disabled = false;
+  let h = res.lines.map(l => `<div class="${l.kind === 'log' ? '' : l.kind}">${esc(l.text)}</div>`).join('');
+  if (res.error) h += `<div class="err">✗ ${esc(res.error)}</div>` + explainError(res.error);
+  if (!h) h = '<div class="muted">(nothing was printed)</div>';
+  if (checked) {
+    if (res.results) {
+      $('checks').innerHTML = checklist(L, res.results);
+      const passed = res.results.filter(r => r.pass).length;
+      if (passed === res.results.length) {
+        const first = !state.done[L.id]; complete(L);
+        const next = ALL[ALL.indexOf(L) + 1];
+        h += `<div class="banner">🎉 All checks passed${first ? '. Step complete!' : '.'} ${next ? `Next: <b>${esc(next.title)}</b> <button class="ghost" data-next="${next.id}" style="margin-left:6px">Go →</button>` : 'You reached the end of the course.'}</div>`;
+      } else h += `<div class="muted">— ${passed} of ${res.results.length} checks passed. See the list in the task.</div>`;
+    } else $('checks').innerHTML = checklist(L, L.checks.map(() => ({ pass: false })));
+  }
+  out.innerHTML = h; out.scrollTop = out.scrollHeight;
+}
+out.addEventListener('click', e => { const b = e.target.closest('[data-next]'); if (b) go({ type: 'lesson', lesson: byId[b.dataset.next] }); });
+
+/* Plain-language help for the errors beginners meet most */
+function explainError(msg) {
+  const tips = [
+    [/is not defined/, 'You used a name JavaScript doesn’t know. Check the spelling and capital letters, and that you created it (with const, let or function) before using it.'],
+    [/before initialization/, 'You used a variable on a line above the one where it is created. Move the const/let line higher.'],
+    [/Assignment to constant/, 'A const can’t be given a new value. Use let if the value needs to change.'],
+    [/is not a function/, 'You put () after something that isn’t a function. Check the spelling, or whether that value is what you think it is (log it).'],
+    [/Cannot read properties of (undefined|null)/, 'You used a dot (like x.length) on something that is undefined or null. Log the value before that line to see what it really is.'],
+    [/Unexpected token|Unexpected end of input|missing \)|Invalid or unexpected token|Unexpected identifier|Unexpected string|Unterminated/, 'A syntax error: the code isn’t written in a shape JavaScript can read. Look for a missing or extra bracket ( ) { } [ ], quote or comma. Brackets always come in pairs.'],
+    [/has already been declared/, 'You created the same name twice. Remove the second const/let, or give it a different name.'],
+    [/Maximum call stack/, 'A function keeps calling itself forever. A recursive function needs a base case that stops it.'],
+    [/Stopped after/, 'Check the loop condition: does something inside the loop change so that the condition eventually becomes false?'],
+  ];
+  const t = tips.find(([re]) => re.test(msg));
+  return t ? `<div class="muted" style="font-family:system-ui;margin-top:4px">💬 ${t[1]}</div>` : '';
+}
+
+/* ---------------- Wiring ---------------- */
+$('runBtn').onclick = run;
+$('clearBtn').onclick = () => { out.innerHTML = ''; };
+$('resetBtn').onclick = () => {
+  if (!confirm('Reset this file to its starting code? Your changes here will be lost.')) return;
+  setCode(view.type === 'play' ? PLAY_START : (view.lesson.starter ?? view.lesson.try ?? '')); persistCode();
+};
+$('menuBtn').onclick = () => nav.classList.toggle('open');
+$('logo').onclick = () => go({ type: 'home' });
+
+// restore the last place
+(() => {
+  const v = state.view;
+  if (v.startsWith('l:') && byId[v.slice(2)]) return go({ type: 'lesson', lesson: byId[v.slice(2)] });
+  if (v.startsWith('s:')) { const s = STAGES.find(x => x.id === v.slice(2)); if (s) return go({ type: 'stage', stage: s }); }
+  go({ type: ['home', 'review', 'glossary', 'play'].includes(v) ? v : 'home' });
+})();
+</script>
+</body>
+</html>

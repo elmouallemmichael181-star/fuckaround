@@ -1,0 +1,1513 @@
+# STAGE welcome | Stage 0 · Welcome to coding
+goal: Understand what code is, how this course works, and how to learn effectively.
+
+You don’t need any background for this, not maths and not computers beyond using a browser. This stage explains what programming actually is and sets you up with habits that make the rest much easier.
+
+@link CS50x: Harvard’s free intro to computer science | https://cs50.harvard.edu/x/ | video lectures; week 0 is a great big-picture start
+@link javascript.info: An introduction to JavaScript | https://javascript.info/intro | short read
+@link freeCodeCamp YouTube channel | https://www.youtube.com/@freecodecamp | full-length free courses
+@link Search YouTube: "what is programming for absolute beginners" | https://www.youtube.com/results?search_query=what+is+programming+for+absolute+beginners | pick a short one (under 15 minutes)
+
+## LESSON what-is-code | read | What is code?
+A computer is extremely fast and extremely obedient, but it has no common sense. It does **exactly** what it is told, nothing more and nothing less.
+
+**Code** is a list of instructions for a computer, written in a language it can follow. A **program** is a set of those instructions that does something useful: a calculator, a game, a website, the app you are using right now.
+
+Think of a recipe:
+
+- A recipe is a list of steps in order: *boil water, add pasta, wait 10 minutes*.
+- Some steps repeat: *stir every minute*.
+- Some depend on a condition: *if the sauce is too thick, add water*.
+- Recipes use ingredients that you prepared earlier.
+
+Programs are made of exactly these ideas: **steps in order**, **repetition** (loops), **decisions** (conditions) and **stored information** (variables). Once you understand those four, you understand the core of every programming language.
+
+### Why JavaScript?
+
+There are hundreds of programming languages, such as Python, Java, C# and Swift. They differ in details, but the ideas carry over. This course uses **JavaScript** because:
+
+- It runs in every web browser, so you need nothing installed.
+- It is one of the most used languages in the world, for websites, servers (Node.js), mobile and desktop apps.
+- Once you know it well, learning a second language takes weeks, not years.
+
+### Where this course takes you
+
+You will go from your first line of code to things like closures, classes, asynchronous code, algorithms and building web pages. In the last stage you practise **teaching** these ideas, because explaining something clearly is the strongest proof that you understand it.
+
+## LESSON how-computers-follow | read | How a computer reads your code
+A computer reads your program **from top to bottom, one line at a time**, and does each instruction in order.
+
+```js
+console.log("First");
+console.log("Second");
+console.log("Third");
+```
+
+This prints *First*, *Second*, *Third*, always in that order.
+
+### Computers are literal
+
+If you write `consol.log` (missing an *e*), a person would guess what you meant. The computer stops and reports an **error**, because `consol` means nothing to it. Capital letters matter too: `Console.log` is also wrong.
+
+That is not the computer being difficult. It simply has no way to guess. Every language has a **syntax**: its grammar rules for brackets, quotes, commas and spelling. You’ll learn JavaScript’s syntax bit by bit, and errors will become your most helpful feedback.
+
+> **Errors are normal.** Professional programmers see error messages all day long. An error is not a sign you’re bad at this; it’s the computer telling you exactly where to look.
+
+### Code is for people too
+
+Code is read far more often than it is written, by teammates and by future-you. Good programmers write code that is clear to humans, not just correct for the computer. You’ll see this idea throughout the course.
+
+## LESSON using-the-editor | read | Your first run
+On the right is a **code editor** with a tiny program already written. Press **Run** (or **Ctrl+Enter**, or **Cmd+Enter** on a Mac) and look at the **Output** panel below it.
+
+`console.log(...)` means “print this to the output”. Whatever you put between the brackets appears there.
+
+Now experiment. Change the text between the quotes to your own name and run it again. Then try:
+
+- Adding a new line: `console.log("I am learning to code");`
+- Doing maths: `console.log(2 + 2);`
+- Breaking it on purpose: delete a quote mark and run it. Read the error, then put the quote back.
+
+When you’ve played with it, mark this step as done.
+
+> Your code in every lesson is saved automatically in this browser. **Reset** brings back the original.
+@try
+// Lines starting with // are notes for humans. The computer skips them.
+console.log("Hello! My name is ...");
+console.log(10 + 5);
+
+## LESSON learning-to-learn | read | How to actually learn to code
+People who succeed at programming are rarely the “naturally smart” ones. They are the ones who use good habits and keep going. These habits are backed by learning research.
+
+### 1. Type it, don’t just read it
+Reading code feels like understanding, but it often isn’t. Type examples yourself, change them, and break them. Your fingers and your brain learn together.
+
+### 2. Practise little and often
+**20–30 minutes a day beats 4 hours once a week.** Your brain consolidates learning between sessions, especially during sleep. This is called *spaced practice*, and the **Review** page in this app is built on it.
+
+### 3. Recall instead of rereading
+Testing yourself (quizzes, writing code from memory) builds memory far better than rereading notes. That is why every stage has quizzes.
+
+### 4. Get stuck on purpose, a little
+When an exercise is hard, struggle for **10–15 minutes** before you look at a hint. That effort is the learning. If you’re still stuck after that, use one hint, not the whole solution.
+
+### 5. Explain it to someone (the Feynman technique)
+Physicist Richard Feynman’s method: explain a concept in simple words as if teaching a child. Wherever you get stuck or reach for jargon, you’ve found a gap. Go back, fill it, explain again. The **Teach it back** steps make you do this.
+
+### 6. Build things
+Tutorials give you the pieces. Projects teach you to put them together. Each stage ends with a small project or challenge, and the last stage lists bigger ones.
+
+### A realistic timeline
+At 30–60 minutes a day, a complete beginner typically gets through the core of this course in **2–4 months**. Becoming confident enough to teach takes longer, because it comes from building real projects. There is no shortcut, but every day counts.
+
+## LESSON quiz-welcome | quiz | Quiz: the big picture
+@q What is a program?
+- [ ] A computer that can think for itself
+- [x] A set of instructions a computer follows to do something
+- [ ] A website
+- [ ] Any file on your computer
+@why A program is a list of instructions. Websites, games and apps are all programs, but “program” is the general idea.
+
+@q In what order does the computer run these lines?
+```js
+console.log("A");
+console.log("B");
+console.log("C");
+```
+- [x] A, then B, then C
+- [ ] C, then B, then A
+- [ ] In a random order
+- [ ] All at the same time
+@why Code runs top to bottom, one line at a time, unless you use tools (like loops or functions) that change the flow.
+
+@q You type `Console.log("hi")` with a capital C. What happens?
+- [ ] It works; capitals don’t matter
+- [x] An error: JavaScript is case-sensitive, so `Console` and `console` are different names
+- [ ] It prints "HI"
+- [ ] Nothing happens, silently
+@why JavaScript treats `Console` and `console` as two completely different names. Only `console` exists.
+
+@q Which study habit does the research support best?
+- [ ] Rereading your notes many times
+- [ ] One long 5-hour session each weekend
+- [x] Short daily practice where you test yourself
+- [ ] Watching tutorials without coding along
+@why Spaced practice plus active recall (testing yourself) beats rereading and cramming by a wide margin.
+
+@q You have been stuck on an exercise for 3 minutes. What should you do?
+- [ ] Look at the full solution right away
+- [ ] Give up on the lesson
+- [x] Keep trying a bit longer (around 10–15 minutes total), then take one hint
+- [ ] Skip to the next stage
+@why Productive struggle is where learning happens. After a reasonable try, a single hint keeps you moving without giving away the whole answer.
+
+## LESSON teach-program | teach | Teach it back: what is a program?
+Imagine a friend asks: *“What does it even mean to write code?”* Explain it to them in your own words.
+
+Try to include an everyday comparison, like a recipe or giving directions to someone.
+@point Says that code is instructions for a computer
+@point Mentions that the computer follows them exactly and in order (top to bottom)
+@point Uses an everyday comparison (recipe, directions, instructions for a robot…)
+@point Mentions that tiny mistakes like spelling cause errors, because the computer can’t guess
+@minwords 40
+@model
+*“A program is like a recipe, but for a computer. You write steps, and the computer follows them one after another, from top to bottom. The difference is that a computer has zero common sense: if you misspell a word or forget a bracket, it won’t guess what you meant. It just stops and shows an error. Programs are built from a few simple ideas: doing steps in order, repeating steps, making decisions (‘if this, do that’), and remembering information for later.”*
+
+# STAGE basics | Stage 1 · First steps
+goal: Print output, store values in variables, and work with text, numbers and errors.
+
+This is where you start writing real code. By the end of the stage you’ll know the building blocks every program uses: **values**, **types** and **variables**, and you’ll be comfortable reading error messages.
+
+@link javascript.info: JavaScript fundamentals (first chapters) | https://javascript.info/first-steps | read chapters 2.1–2.8 alongside this stage
+@link MDN: Grammar and types | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Grammar_and_types | the official reference, more technical
+@link Eloquent JavaScript, chapter 1: Values, types and operators | https://eloquentjavascript.net/01_values.html | free online book
+@link freeCodeCamp: JavaScript curriculum | https://www.freecodecamp.org/learn | hundreds of small extra exercises
+@link Search YouTube: JavaScript variables for beginners | https://www.youtube.com/results?search_query=javascript+variables+let+const+for+beginners | channels like Web Dev Simplified, Programming with Mosh and Bro Code explain it well
+
+## LESSON hello | code | Hello, console
+`console.log()` prints whatever you put inside the brackets. It is the main way you’ll see what your code is doing.
+
+```js
+console.log("I am learning JavaScript");
+console.log(2 + 3);        // prints 5
+console.log("2 + 3");      // prints the text: 2 + 3
+```
+
+Text must go inside quotes (`"double"` or `'single'` both work). Text in quotes is called a **string**. Numbers don’t need quotes, and JavaScript calculates them.
+
+Notice the difference between the last two lines: with quotes it’s just text; without quotes it’s maths.
+
+Each instruction ends with a semicolon `;`. JavaScript can often guess where it belongs, but writing it is a good habit.
+@task
+Print exactly `Hello, world!` and then, on the next line, the result of `7 * 6` (the `*` means multiply). Let JavaScript do the maths: don’t write 42 yourself.
+@starter
+// Write your code below this line
+
+@solution
+console.log("Hello, world!");
+console.log(7 * 6);
+@hint Use two separate `console.log(...)` lines.
+@hint Text needs quotes: `console.log("Hello, world!");`. Maths doesn’t: `console.log(7 * 6);`
+@check Prints “Hello, world!” exactly (capital H, comma, exclamation mark) :: __logs.includes("Hello, world!")
+@check Then prints 42 :: __logs.indexOf("42") > __logs.indexOf("Hello, world!") && __logs.indexOf("Hello, world!") > -1
+
+## LESSON comments | read | Comments: notes for humans
+A **comment** is text in your code that JavaScript ignores. It is for people reading the code, including future-you.
+
+```js
+// A single-line comment starts with two slashes.
+console.log("This runs");   // a comment can follow code, too
+
+/* A multi-line comment
+   goes between these markers. */
+
+// console.log("This does NOT run, because it's commented out");
+```
+
+Good comments explain **why** something is done, not what the code obviously does:
+
+```js
+// Bad:  add 1 to count
+count = count + 1;
+
+// Good: the list is shown to users starting from 1, not 0
+count = count + 1;
+```
+
+Programmers also “comment out” lines to switch them off temporarily while testing. In most editors, **Ctrl+/** (Cmd+/ on Mac) toggles a comment on the current line.
+
+Try it on the right: remove the `//` in front of the third line and run the code again.
+@try
+console.log("Line one");
+// This is a note and is ignored.
+// console.log("Line two: remove the // at the start to switch me on");
+console.log("Line three");
+
+## LESSON values-types | read | Values and types
+Everything a program works with is a **value**. Each value has a **type** that decides what you can do with it. JavaScript’s main types:
+
+| Type | Examples | Used for |
+|---|---|---|
+| string | `"hello"`, `'42'`, `""` | text |
+| number | `42`, `-7`, `3.14` | maths, counting |
+| boolean | `true`, `false` | yes/no answers |
+| undefined | `undefined` | “no value has been set yet” |
+| null | `null` | “intentionally empty” |
+
+Later you’ll meet **objects** and **arrays**, which hold collections of values.
+
+`typeof` tells you the type of any value:
+
+```js
+typeof "hi"     // "string"
+typeof 42       // "number"
+typeof true     // "boolean"
+typeof "42"     // "string": quotes make it text!
+```
+
+> `"42"` and `42` look alike but are different types. `"42"` is two characters of text; `42` is a number you can do maths with. Mixing them up is one of the most common beginner bugs.
+
+Run the example and predict each line **before** you look at the output. Then add your own lines.
+@try
+console.log(typeof "hello");
+console.log(typeof 3.5);
+console.log(typeof false);
+console.log(typeof "false");
+console.log(typeof undefined);
+console.log(typeof null);   // a famous mistake in JavaScript's design: it says "object"
+
+## LESSON variables | code | Variables: giving values a name
+A **variable** is a labelled box that holds a value so you can use it later.
+
+```js
+const planet = "Mars";   // create a box named planet holding "Mars"
+let score = 10;          // create a box named score holding 10
+score = score + 5;       // put a new value in score: 10 + 5
+console.log(planet, score);   // Mars 15
+```
+
+Breaking down `let score = 10;`:
+
+- `let` means “create a new variable”.
+- `score` is its name.
+- `=` means **assign** (store the value on the right into the box on the left). It does *not* mean “equals” as in maths.
+- `10` is the value.
+
+**`const` or `let`?**
+
+- `const` (constant): the value can’t be replaced later. Use it by default.
+- `let`: use it when the value needs to change (a score, a counter).
+- You may see `var` in older code. It behaves in confusing ways; don’t use it.
+
+`score = score + 5` looks impossible in maths, but in code it means: *take the current value of score, add 5, and store the result back into score*. A shorter way to write it is `score += 5`.
+
+You can print several things at once by separating them with commas: `console.log(planet, score)`.
+@task
+1. Create a `const` named `city` holding the string `"Lisbon"`.
+2. Create a `let` named `visits` that starts at `1`.
+3. Add 2 to `visits`.
+4. Print both variables in one `console.log`.
+@starter
+// 1. create city
+
+// 2. create visits
+
+// 3. add 2 to visits
+
+// 4. print both
+
+@solution
+const city = "Lisbon";
+let visits = 1;
+visits = visits + 2;
+console.log(city, visits);
+@hint `const city = "Lisbon";` creates the first one.
+@hint To add 2: `visits = visits + 2;` or the shortcut `visits += 2;`
+@check `city` is the string "Lisbon" :: city === "Lisbon"
+@check `visits` ends up as 3 :: visits === 3
+@check Prints both values :: __logs.some(l => l.includes("Lisbon") && l.includes("3"))
+
+## LESSON naming | read | Naming things well
+Variable names have a few hard rules:
+
+- They can contain letters, digits, `_` and `$`, but **can’t start with a digit**: `player1` is fine, `1player` is not.
+- No spaces or hyphens: `first name` and `first-name` don’t work.
+- They are **case-sensitive**: `score`, `Score` and `SCORE` are three different variables.
+- Some words are reserved because the language uses them: `let`, `const`, `if`, `function`, `return`, `class` and others.
+
+And there are conventions everybody follows:
+
+- **camelCase** for variables and functions: `firstName`, `totalPrice`, `isLoggedIn`. Start lowercase; each new word starts with a capital.
+- Booleans often start with `is`, `has` or `can`: `isOpen`, `hasPaid`, `canVote`.
+- Constants that never change across a program are sometimes written in capitals: `MAX_PLAYERS`.
+
+### Good names explain themselves
+
+```js
+// Hard to understand
+const x = 86400;
+let d = x * 7;
+
+// Clear
+const secondsPerDay = 86400;
+let secondsPerWeek = secondsPerDay * 7;
+```
+
+The computer doesn’t care, but humans do. A good name saves you a comment, and naming well is one of the skills that separates beginners from professionals.
+
+## LESSON strings | code | Working with strings
+Strings come with useful built-in tools. Some are **properties** (information, no brackets) and some are **methods** (actions, written with brackets):
+
+```js
+const word = "javascript";
+word.length              // 10            (property)
+word.toUpperCase()       // "JAVASCRIPT"  (method)
+word[0]                  // "j"           first character; counting starts at 0
+word.slice(0, 4)         // "java"        from position 0 up to (not including) 4
+word.includes("script")  // true
+word.replace("java", "type")  // "typescript"
+```
+
+**Joining strings.** You can join with `+`, but **template literals** are easier. They use backticks (the key usually above Tab) and `${ }` to insert values:
+
+```js
+const name = "Sam";
+const age = 30;
+const a = "My name is " + name + " and I am " + age;  // with +
+const b = `My name is ${name} and I am ${age}`;        // template literal
+```
+
+Both give the same result. Template literals are easier to read and you don’t have to fight with spaces.
+
+> Positions in a string start at **0**, not 1. In `"cat"`, `"c"` is at position 0 and `"t"` is at position 2. This “zero-based counting” is used everywhere in programming.
+@task
+Using `first` and `last`:
+
+1. Create `fullName` with a template literal, so it is `"Ada Lovelace"` (with a space).
+2. Create `shout` as `fullName` in capital letters.
+3. Create `letters` as the length of `fullName`.
+4. Create `initial` as the first character of `last`.
+@starter
+const first = "Ada";
+const last = "Lovelace";
+
+// your code here
+
+@solution
+const first = "Ada";
+const last = "Lovelace";
+
+const fullName = `${first} ${last}`;
+const shout = fullName.toUpperCase();
+const letters = fullName.length;
+const initial = last[0];
+console.log(fullName, shout, letters, initial);
+@hint ``const fullName = `${first} ${last}`;`` Note the backticks and the space between the two placeholders.
+@hint `.toUpperCase()` is a method, so it needs `()`. `.length` is a property, so it doesn’t. The first character is at position `[0]`.
+@check `fullName` is "Ada Lovelace" :: fullName === "Ada Lovelace"
+@check `shout` is "ADA LOVELACE" :: shout === "ADA LOVELACE"
+@check `letters` is 12 (the space counts) :: letters === 12
+@check `initial` is "L" :: initial === "L"
+
+## LESSON numbers | code | Numbers and maths
+JavaScript handles arithmetic with these operators:
+
+| Operator | Meaning | Example | Result |
+|---|---|---|---|
+| `+` | add | `7 + 2` | 9 |
+| `-` | subtract | `7 - 2` | 5 |
+| `*` | multiply | `7 * 2` | 14 |
+| `/` | divide | `7 / 2` | 3.5 |
+| `%` | remainder | `7 % 2` | 1 |
+| `**` | power | `7 ** 2` | 49 |
+
+The **remainder** operator `%` is more useful than it looks: `n % 2` is `0` for even numbers and `1` for odd ones.
+
+Maths follows the usual order: `2 + 3 * 4` is `14`. Use brackets to change it: `(2 + 3) * 4` is `20`.
+
+The built-in `Math` object has helpers:
+
+```js
+Math.round(4.6)    // 5
+Math.floor(4.6)    // 4   (always down)
+Math.ceil(4.1)     // 5   (always up)
+Math.max(3, 9, 2)  // 9
+Math.min(3, 9, 2)  // 2
+Math.random()      // a random number from 0 up to (not including) 1
+```
+
+> Computers store decimals in binary, so `0.1 + 0.2` gives `0.30000000000000004`. It isn’t a bug in your code. When showing money, round with `(0.1 + 0.2).toFixed(2)`, which gives the string `"0.30"`.
+@task
+A shop sells `quantity` items at `price` each.
+
+1. `total`: price × quantity.
+2. `rounded`: total rounded to the nearest whole number.
+3. `isEven`: `true` if `rounded` is even, `false` if not. Use `%`.
+4. `perPerson`: `rounded` split equally between 4 people.
+@starter
+const price = 19.99;
+const quantity = 3;
+
+// your code here
+
+@solution
+const price = 19.99;
+const quantity = 3;
+
+const total = price * quantity;
+const rounded = Math.round(total);
+const isEven = rounded % 2 === 0;
+const perPerson = rounded / 4;
+console.log(total, rounded, isEven, perPerson);
+@hint `total` is `price * quantity` (about 59.97), and `Math.round(total)` rounds it.
+@hint A number is even when `number % 2 === 0`. That comparison already produces `true` or `false`, so `const isEven = rounded % 2 === 0;` is enough.
+@check `total` is about 59.97 :: Math.abs(total - 59.97) < 1e-9
+@check `rounded` is 60 :: rounded === 60
+@check `isEven` is the boolean `true` :: isEven === true
+@check `perPerson` is 15 :: perPerson === 15
+
+## LESSON type-conversion | read | When types get mixed
+What happens if you combine a string and a number? JavaScript tries to help by converting one of them. This is called **type coercion**, and it causes surprises:
+
+```js
+"5" + 2    // "52"  (+ with a string joins text)
+"5" - 2    // 3     (- only works on numbers, so "5" becomes 5)
+"5" * "2"  // 10
+"hello" * 2  // NaN (Not a Number)
+```
+
+The rule to remember: **if either side of `+` is a string, `+` joins text**. All other maths operators convert to numbers.
+
+This matters because anything a user types (in a form, for example) arrives as a **string**, even if it looks like a number. Convert it on purpose:
+
+```js
+Number("42")      // 42
+Number("4.5")     // 4.5
+Number("abc")     // NaN
+parseInt("42px")  // 42  (reads the number at the start)
+String(42)        // "42"
+(42).toString()   // "42"
+```
+
+`NaN` means “Not a Number”. It’s the result of maths that makes no sense. Strangely, `typeof NaN` is `"number"`. Check for it with `Number.isNaN(value)`.
+
+Run the examples and change them. Can you predict `"3" + 4 + 5` and `3 + 4 + "5"`? (They differ, because JavaScript works left to right.)
+@try
+console.log("5" + 2);
+console.log("5" - 2);
+console.log(Number("42") + 8);
+console.log("3" + 4 + 5);
+console.log(3 + 4 + "5");
+console.log(Number("hello"));
+
+## LESSON fix-errors | code | Reading and fixing errors
+Every programmer’s day includes errors. The skill is reading them calmly. An error message usually tells you:
+
+1. **The type of error.** For example `SyntaxError` (the code isn’t written correctly) or `ReferenceError` (you used a name that doesn’t exist).
+2. **A description**, such as `city is not defined`.
+
+Common causes:
+
+| Message | Usual cause |
+|---|---|
+| `SyntaxError: Unexpected token` | a missing or extra bracket, quote or comma |
+| `SyntaxError: Invalid or unexpected token` | a quote opened but never closed |
+| `ReferenceError: x is not defined` | a typo in a name, or using it before creating it |
+| `TypeError: Assignment to constant variable` | changing a `const` |
+| `TypeError: x is not a function` | putting `()` after something that isn’t a function |
+
+**Strategy:** fix the **first** error, run again, and repeat. One mistake can cause confusing follow-up errors, so don’t try to fix everything at once.
+
+This app also adds a plain-language tip under most errors.
+@task
+The code on the right has **four mistakes**. Run it, read the error, fix one thing, and run again until it works. When it’s fixed it prints `Total: 30` and `Welcome, Kim!`.
+@starter
+const price = 10
+const quantity = 3;
+const total = price * quantity;
+console.log("Total: " + totl);
+
+const name = "Kim;
+let greeting = `Welcome, ${name}!`;
+consol.log(greeting);
+
+const year = 2026;
+year = 2027;
+@solution
+const price = 10;
+const quantity = 3;
+const total = price * quantity;
+console.log("Total: " + total);
+
+const name = "Kim";
+let greeting = `Welcome, ${name}!`;
+console.log(greeting);
+
+let year = 2026;
+year = 2027;
+@hint Start with the unclosed quote: `"Kim` needs a closing `"`. (A missing `;` after `10` is fine in this case, but add it anyway.)
+@hint Look for spelling: `totl` should be `total`, and `consol` should be `console`.
+@hint The last error: `year` is a `const` but gets a new value. Change `const` to `let`.
+@check Prints “Total: 30” :: __logs.includes("Total: 30")
+@check Prints “Welcome, Kim!” :: __logs.includes("Welcome, Kim!")
+@check `year` ends as 2027 :: year === 2027
+
+## LESSON quiz-basics | quiz | Quiz: first steps
+@q What does this print? `console.log("4" + 4);`
+- [ ] 8
+- [x] 44
+- [ ] "8"
+- [ ] An error
+@why One side is a string, so `+` joins text: `"4"` and `"4"` become `"44"`.
+
+@q Which line correctly creates a variable that will change later?
+- [ ] `const counter = 0;`
+- [x] `let counter = 0;`
+- [ ] `counter let = 0;`
+- [ ] `let = counter 0;`
+@why `let` creates a variable you can reassign. A `const` can’t be given a new value.
+
+@q What is `"hello".length`?
+- [ ] 4
+- [x] 5
+- [ ] 6
+- [ ] "hello"
+@why `length` counts characters: h, e, l, l, o is 5. (Positions go from 0 to 4, but there are 5 characters.)
+
+@q What is `17 % 5`?
+- [ ] 3.4
+- [x] 2
+- [ ] 3
+- [ ] 85
+@why `%` gives the remainder: 5 goes into 17 three times (15), leaving 2.
+
+@q What does `typeof "true"` give?
+- [ ] "boolean"
+- [x] "string"
+- [ ] true
+- [ ] "undefined"
+@why It’s in quotes, so it’s text. The boolean would be written without quotes: `true`.
+
+@q Which is a valid variable name?
+- [ ] `2ndPlace`
+- [ ] `first-name`
+- [x] `firstName`
+- [ ] `let`
+@why Names can’t start with a digit, can’t contain hyphens, and can’t be reserved words like `let`.
+
+@q What is the value of `score` after these lines?
+```js
+let score = 3;
+score = score * 2;
+score += 1;
+```
+- [ ] 3
+- [ ] 6
+- [x] 7
+- [ ] 8
+@why 3 × 2 = 6, then `+= 1` adds one more: 7. Remember `=` means “store”, not “is equal to”.
+
+@q What does ``const s = `Hi ${2 + 3}`;`` hold?
+- [ ] `"Hi ${2 + 3}"`
+- [ ] `"Hi 2 + 3"`
+- [x] `"Hi 5"`
+- [ ] An error
+@why Inside `${ }` in a template literal, JavaScript runs the code and inserts the result.
+
+@q You see `ReferenceError: totl is not defined`. What is most likely wrong?
+- [ ] A missing bracket
+- [x] A typo: the variable is probably called `total`
+- [ ] The number is too big
+- [ ] JavaScript is broken
+@why “is not defined” means you used a name that was never created. Very often that’s a spelling mistake.
+
+## LESSON teach-variables | teach | Teach it back: variables and types
+Explain to a beginner what a **variable** is, the difference between `let` and `const`, and why `"5"` and `5` are not the same thing.
+@point Describes a variable as a named container/label for a value
+@point Explains that `=` stores a value (it is not “equals” as in maths)
+@point Explains `let` (can change) versus `const` (can’t be reassigned)
+@point Explains that `"5"` is text (a string) and `5` is a number, and gives an example of a difference such as `"5" + 1`
+@minwords 60
+@model
+*“A variable is like a labelled box. `let age = 30;` makes a box with the label ‘age’ and puts 30 in it. The `=` sign doesn’t mean ‘equals’ like in maths; it means ‘put this value in that box’. If you use `let`, you can swap the contents later (`age = 31`). If you use `const`, the box is sealed, and trying to put something new in causes an error. Use `const` unless you know the value will change. Every value also has a type. `5` is a number, so `5 + 1` is `6`. `"5"` is text, a string, because of the quotes, so `"5" + 1` just glues them together into `"51"`. That’s a classic bug when you read numbers from a form, because they arrive as text.”*
+
+# STAGE decisions | Stage 2 · Making decisions
+goal: Make your programs choose what to do with comparisons, if/else and logical operators.
+
+Programs become interesting when they react differently to different situations: *if* the password is right, let the user in; *otherwise*, show an error. This stage covers how code makes decisions.
+
+@link javascript.info: Comparisons | https://javascript.info/comparison
+@link javascript.info: Conditional branching (if, ?) | https://javascript.info/ifelse
+@link javascript.info: Logical operators | https://javascript.info/logical-operators
+@link MDN: if...else | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else
+@link Eloquent JavaScript, chapter 2: Program structure | https://eloquentjavascript.net/02_program_structure.html
+@link Search YouTube: JavaScript if else for beginners | https://www.youtube.com/results?search_query=javascript+if+else+conditionals+for+beginners
+
+## LESSON comparisons | code | Comparisons and booleans
+A **comparison** asks a yes/no question and produces a **boolean**: `true` or `false`.
+
+| Operator | Question | Example | Result |
+|---|---|---|---|
+| `===` | equal? | `5 === 5` | true |
+| `!==` | not equal? | `5 !== 3` | true |
+| `>` | greater? | `5 > 3` | true |
+| `<` | less? | `5 < 3` | false |
+| `>=` | greater or equal? | `5 >= 5` | true |
+| `<=` | less or equal? | `4 <= 3` | false |
+
+Strings can be compared too: `"cat" === "cat"` is `true`, but `"Cat" === "cat"` is `false`, because capitals matter.
+
+> **Use `===`, not `==`.** The double version converts types first, so `"5" == 5` is `true` and `0 == ""` is `true`. That causes subtle bugs. Triple equals checks the value **and** the type: `"5" === 5` is `false`.
+
+> Don’t confuse `=` (store a value) with `===` (compare two values). Writing one when you meant the other is a classic mistake.
+
+You can store the result of a comparison in a variable, just like any other value:
+
+```js
+const age = 20;
+const canVote = age >= 18;   // true
+```
+@task
+Given the values in the editor, create these booleans **using comparisons** (don’t just type `true` or `false`):
+
+1. `isAdult`: `age` is 18 or more.
+2. `isFree`: `price` is exactly 0.
+3. `nameMatches`: `name` is exactly `"Alex"`.
+4. `notSame`: `"7"` and `7` are *not* strictly equal.
+@starter
+const age = 21;
+const price = 0;
+const name = "Alex";
+
+// your code here
+
+@solution
+const age = 21;
+const price = 0;
+const name = "Alex";
+
+const isAdult = age >= 18;
+const isFree = price === 0;
+const nameMatches = name === "Alex";
+const notSame = "7" !== 7;
+console.log(isAdult, isFree, nameMatches, notSame);
+@hint `const isAdult = age >= 18;` stores the answer to the question “is age at least 18?”
+@hint For the last one: `const notSame = "7" !== 7;`
+@check `isAdult` is true :: isAdult === true
+@check `isFree` is true :: isFree === true
+@check `nameMatches` is true :: nameMatches === true
+@check `notSame` is true :: notSame === true
+@check You used comparisons, not just typing true :: !/(isAdult|isFree|nameMatches|notSame)\s*=\s*(true|false)\s*;/.test(__code)
+
+## LESSON if-else | code | if, else if, else
+`if` runs a block of code only when a condition is `true`:
+
+```js
+const temperature = 30;
+
+if (temperature > 25) {
+  console.log("It's hot. Bring water!");
+}
+```
+
+The condition goes in round brackets `( )`, and the code to run goes in curly braces `{ }`. That block can contain as many lines as you like.
+
+Add `else` for what happens otherwise, and `else if` for more cases in between:
+
+```js
+if (temperature > 25) {
+  console.log("Hot");
+} else if (temperature > 15) {
+  console.log("Pleasant");
+} else {
+  console.log("Cold");
+}
+```
+
+JavaScript checks the conditions **from top to bottom** and runs **only the first** block whose condition is true. The rest are skipped. So with `temperature = 30`, it prints only `Hot`, even though `30 > 15` is also true.
+
+> **Indentation:** the code inside `{ }` is indented by two spaces. JavaScript doesn’t require it, but it makes the structure visible at a glance. Every professional does it.
+
+From here on, many tasks ask you to complete a **function**: a named piece of code that receives a value. You’ll learn functions properly in stage 3. For now, write your code where the comment says, and use `return` to give back the answer. `return` ends the function and hands back the value.
+@task
+Complete `describeTemp(celsius)` so it **returns**:
+
+- `"freezing"` below 0
+- `"cold"` from 0 up to (not including) 15
+- `"mild"` from 15 up to (not including) 25
+- `"hot"` at 25 or above
+@starter
+function describeTemp(celsius) {
+  // use if / else if / else and return a string
+
+}
+
+console.log(describeTemp(20));
+console.log(describeTemp(-3));
+@solution
+function describeTemp(celsius) {
+  if (celsius < 0) {
+    return "freezing";
+  } else if (celsius < 15) {
+    return "cold";
+  } else if (celsius < 25) {
+    return "mild";
+  } else {
+    return "hot";
+  }
+}
+
+console.log(describeTemp(20));
+console.log(describeTemp(-3));
+@hint Check from coldest to hottest. Because only the first true branch runs, `else if (celsius < 15)` already knows celsius is at least 0.
+@hint `if (celsius < 0) { return "freezing"; } else if (celsius < 15) { return "cold"; } ...`
+@check -5 gives "freezing" :: describeTemp(-5) === "freezing"
+@check 0 gives "cold" (the boundary) :: describeTemp(0) === "cold"
+@check 15 gives "mild" (the boundary) :: describeTemp(15) === "mild"
+@check 24.9 gives "mild" :: describeTemp(24.9) === "mild"
+@check 25 gives "hot" :: describeTemp(25) === "hot"
+
+## LESSON logical-operators | code | and, or, not
+Combine conditions with the **logical operators**:
+
+| Operator | Name | True when… |
+|---|---|---|
+| `&&` | and | **both** sides are true |
+| `\|\|` | or | **at least one** side is true |
+| `!` | not | flips true and false |
+
+```js
+const age = 25;
+const hasTicket = true;
+
+age >= 18 && hasTicket     // true: both are true
+age < 12 || age >= 65      // false: neither is true
+!hasTicket                 // false
+```
+
+Real-life examples:
+
+- “You can rent a car if you’re 21 or older **and** you have a licence.”
+- “It’s the weekend if it’s Saturday **or** Sunday.”
+
+When a condition gets long, give its parts names. That makes the code read like a sentence:
+
+```js
+const isWeekend = day === "Saturday" || day === "Sunday";
+const isHoliday = holidays.includes(day);
+if (isWeekend || isHoliday) { ... }
+```
+@task
+Complete the three functions so they return `true` or `false`:
+
+1. `canRide(age, height)`: true if age is at least 10 **and** height is at least 140.
+2. `isWeekend(day)`: true for `"Saturday"` or `"Sunday"`.
+3. `needsCoat(temp, isRaining)`: true if it’s below 12 degrees **or** it’s raining.
+@starter
+function canRide(age, height) {
+  return false; // replace with your condition
+}
+
+function isWeekend(day) {
+  return false;
+}
+
+function needsCoat(temp, isRaining) {
+  return false;
+}
+
+console.log(canRide(12, 150), isWeekend("Sunday"), needsCoat(20, true));
+@solution
+function canRide(age, height) {
+  return age >= 10 && height >= 140;
+}
+
+function isWeekend(day) {
+  return day === "Saturday" || day === "Sunday";
+}
+
+function needsCoat(temp, isRaining) {
+  return temp < 12 || isRaining;
+}
+
+console.log(canRide(12, 150), isWeekend("Sunday"), needsCoat(20, true));
+@hint You can return a condition directly: `return age >= 10 && height >= 140;`
+@hint Each side of `||` must be a full comparison: write `day === "Saturday" || day === "Sunday"`, not `day === "Saturday" || "Sunday"`.
+@check canRide(12, 150) is true :: canRide(12, 150) === true
+@check canRide(9, 150) and canRide(12, 130) are false :: canRide(9, 150) === false && canRide(12, 130) === false
+@check isWeekend works for Saturday and Sunday :: isWeekend("Saturday") === true && isWeekend("Sunday") === true
+@check isWeekend("Monday") is false :: isWeekend("Monday") === false
+@check needsCoat(5, false) and needsCoat(20, true) are true :: needsCoat(5, false) === true && needsCoat(20, true) === true
+@check needsCoat(20, false) is false :: needsCoat(20, false) === false
+
+## LESSON truthy-falsy | read | Truthy and falsy
+An `if` doesn’t require an actual boolean. JavaScript converts whatever you give it to `true` or `false`. Values that become `false` are called **falsy**. There are only a few:
+
+- `false`
+- `0`
+- `""` (an empty string)
+- `null`
+- `undefined`
+- `NaN`
+
+**Everything else is truthy**, including `"0"`, `"false"`, `" "` (a space) and empty lists `[]`.
+
+This lets you write short checks:
+
+```js
+const username = "";
+if (username) {
+  console.log(`Hi ${username}`);
+} else {
+  console.log("Please enter a name");
+}
+```
+
+`||` also returns the first truthy value, which is handy for defaults:
+
+```js
+const nickname = "";
+const shown = nickname || "Anonymous";   // "Anonymous"
+```
+
+> Careful: `0` is falsy. If 0 is a valid value (a score, a price), `score || 10` would wrongly replace it with 10. Use `??` (the *nullish coalescing* operator) instead: `score ?? 10` only replaces `null` and `undefined`.
+
+Run the examples and try your own values.
+@try
+const values = [0, "0", "", " ", null, undefined, "false", 42, NaN, []];
+for (const v of values) {
+  console.log(JSON.stringify(v), "is", v ? "truthy" : "falsy");
+}
+
+const score = 0;
+console.log("score || 10 →", score || 10);
+console.log("score ?? 10 →", score ?? 10);
+
+## LESSON ternary-switch | code | The ternary and switch
+Two more ways to choose.
+
+**The ternary operator** is a compact if/else that **produces a value**:
+
+```js
+// condition ? valueIfTrue : valueIfFalse
+const label = age >= 18 ? "adult" : "minor";
+```
+
+Use it for simple either/or values. For anything longer, a normal `if` is clearer.
+
+**`switch`** compares one value against many exact options:
+
+```js
+switch (fruit) {
+  case "banana":
+    console.log("Yellow");
+    break;
+  case "apple":
+  case "cherry":
+    console.log("Red");   // apple and cherry share this
+    break;
+  default:
+    console.log("Unknown colour");
+}
+```
+
+`break` stops the switch. Without it, the code “falls through” into the next case, which is a common bug. Inside a function you can use `return` instead of `break`, because `return` leaves the function immediately.
+@task
+1. Complete `parity(n)` using a **ternary**: return `"even"` or `"odd"`.
+2. Complete `dayType(day)` using a **switch**: return `"weekend"` for Saturday or Sunday, `"weekday"` for Monday to Friday, and `"invalid"` for anything else.
+@starter
+function parity(n) {
+  // return with a ternary: condition ? "even" : "odd"
+}
+
+function dayType(day) {
+  switch (day) {
+    // your cases here
+  }
+}
+
+console.log(parity(4), dayType("Tuesday"));
+@solution
+function parity(n) {
+  return n % 2 === 0 ? "even" : "odd";
+}
+
+function dayType(day) {
+  switch (day) {
+    case "Saturday":
+    case "Sunday":
+      return "weekend";
+    case "Monday":
+    case "Tuesday":
+    case "Wednesday":
+    case "Thursday":
+    case "Friday":
+      return "weekday";
+    default:
+      return "invalid";
+  }
+}
+
+console.log(parity(4), dayType("Tuesday"));
+@hint `return n % 2 === 0 ? "even" : "odd";`
+@hint Stack cases that share a result: `case "Saturday": case "Sunday": return "weekend";` and finish with `default: return "invalid";`
+@check parity(4) is "even" and parity(7) is "odd" :: parity(4) === "even" && parity(7) === "odd"
+@check parity uses a ternary (? :) :: /\?[\s\S]*:/.test(String(parity))
+@check Weekend days give "weekend" :: dayType("Saturday") === "weekend" && dayType("Sunday") === "weekend"
+@check Every weekday gives "weekday" :: ["Monday","Tuesday","Wednesday","Thursday","Friday"].every(d => dayType(d) === "weekday")
+@check Anything else gives "invalid" :: dayType("Funday") === "invalid" && dayType("monday") === "invalid"
+@check dayType uses switch :: String(dayType).includes("switch")
+
+## LESSON grade-project | project | Project: grade calculator
+Time to combine everything from this stage. Real programs must handle **bad input** as well as good, so this one includes validation.
+
+Before you write code, plan it in plain words (this is called **pseudocode**):
+
+```text
+if the score isn't a number, or is below 0 or above 100 → "invalid"
+otherwise if the score is 90 or more → "A"
+otherwise if 80 or more → "B"
+... and so on
+```
+
+To check that something is a number, use `typeof score !== "number"`. Remember that `NaN` is also of type number; `Number.isNaN(score)` catches it.
+@task
+Complete `letterGrade(score)`:
+
+| Score | Grade |
+|---|---|
+| 90–100 | `"A"` |
+| 80–89 | `"B"` |
+| 70–79 | `"C"` |
+| 60–69 | `"D"` |
+| 0–59 | `"F"` |
+| below 0, above 100, or not a number | `"invalid"` |
+
+Then complete `report(name, score)` to return a sentence like `"Ana got a B"`, or `"Ana's score is invalid"` for bad scores. Use `letterGrade` inside it.
+@starter
+function letterGrade(score) {
+
+}
+
+function report(name, score) {
+
+}
+
+console.log(report("Ana", 85));
+console.log(report("Ben", 120));
+@solution
+function letterGrade(score) {
+  if (typeof score !== "number" || Number.isNaN(score) || score < 0 || score > 100) {
+    return "invalid";
+  }
+  if (score >= 90) return "A";
+  if (score >= 80) return "B";
+  if (score >= 70) return "C";
+  if (score >= 60) return "D";
+  return "F";
+}
+
+function report(name, score) {
+  const grade = letterGrade(score);
+  if (grade === "invalid") {
+    return `${name}'s score is invalid`;
+  }
+  return `${name} got a ${grade}`;
+}
+
+console.log(report("Ana", 85));
+console.log(report("Ben", 120));
+@hint Handle the invalid cases first, then the grades from highest to lowest.
+@hint In `report`, call `const grade = letterGrade(score);` and then decide which sentence to return.
+@check Grades are right at the boundaries (90, 89, 80, 70, 60, 59) :: letterGrade(90)==="A" && letterGrade(89)==="B" && letterGrade(80)==="B" && letterGrade(70)==="C" && letterGrade(60)==="D" && letterGrade(59)==="F"
+@check 100 is "A" and 0 is "F" :: letterGrade(100)==="A" && letterGrade(0)==="F"
+@check Out-of-range scores are "invalid" :: letterGrade(-1)==="invalid" && letterGrade(101)==="invalid"
+@check Non-numbers are "invalid" (like "90" or NaN) :: letterGrade("90")==="invalid" && letterGrade(NaN)==="invalid" && letterGrade(undefined)==="invalid"
+@check report("Ana", 85) is "Ana got a B" :: report("Ana", 85) === "Ana got a B"
+@check report("Ben", 120) is "Ben's score is invalid" :: report("Ben", 120) === "Ben's score is invalid"
+
+## LESSON quiz-decisions | quiz | Quiz: decisions
+@q What does this print?
+```js
+const x = 15;
+if (x > 10) {
+  console.log("big");
+} else if (x > 5) {
+  console.log("medium");
+} else {
+  console.log("small");
+}
+```
+- [x] big
+- [ ] medium
+- [ ] big, then medium
+- [ ] small
+@why Only the **first** true branch runs. `x > 10` is true, so the other branches are skipped, even though `x > 5` is also true.
+
+@q What is `"5" === 5`?
+- [ ] true
+- [x] false
+- [ ] An error
+- [ ] undefined
+@why `===` compares value **and** type. A string is never strictly equal to a number.
+
+@q Which condition is true only when *both* `a` and `b` are true?
+- [x] `a && b`
+- [ ] `a || b`
+- [ ] `!a`
+- [ ] `a = b`
+@why `&&` means “and”: both sides must be true.
+
+@q A student writes `if (day === "Sat" || "Sun")`. What’s wrong?
+- [ ] Nothing, it works
+- [x] `"Sun"` on its own is always truthy, so the condition is always true
+- [ ] `||` should be `&&`
+- [ ] Strings can’t be compared
+@why Each side of `||` must be a full comparison: `day === "Sat" || day === "Sun"`. A non-empty string by itself counts as true.
+
+@q Which of these values is **falsy**?
+- [ ] `"0"`
+- [ ] `"false"`
+- [x] `0`
+- [ ] `[]`
+@why Only `false`, `0`, `""`, `null`, `undefined` and `NaN` are falsy. The strings `"0"` and `"false"` are non-empty, so they’re truthy.
+
+@q What does `const r = 7 > 3 ? "yes" : "no";` store?
+- [x] "yes"
+- [ ] "no"
+- [ ] true
+- [ ] An error
+@why The ternary returns the first value when the condition is true.
+
+@q In a `switch`, what happens if you forget `break` (and there’s no `return`)?
+- [ ] An error
+- [ ] Nothing changes
+- [x] The code continues (“falls through”) into the next case
+- [ ] The switch restarts
+@why Without `break`, execution keeps going into the following cases until it hits a `break` or the end.
+
+@q `const shown = name || "Guest";` What is `shown` if `name` is `""`?
+- [ ] ""
+- [x] "Guest"
+- [ ] undefined
+- [ ] false
+@why An empty string is falsy, so `||` moves on to the next value.
+
+## LESSON teach-if | teach | Teach it back: decisions
+Explain how `if / else if / else` works, including **why the order of conditions matters**, and the difference between `=` and `===`.
+@point Explains that `if` runs code only when its condition is true
+@point Explains that conditions are checked top to bottom and only the first true branch runs
+@point Gives an example where putting conditions in the wrong order gives a wrong result
+@point Explains `=` (store) versus `===` (compare value and type)
+@minwords 60
+@model
+*“An `if` is a fork in the road: if the condition in the brackets is true, the code in the curly braces runs; otherwise it’s skipped. `else if` adds more forks and `else` catches everything left over. JavaScript checks them from top to bottom and stops at the first one that’s true. So order matters: if you check `score >= 60` before `score >= 90`, someone with 95 gets a D, because the first check already matched. Put the most specific conditions first. Also, a single `=` puts a value into a variable, while `===` asks ‘are these two values the same, including their type?’ So `5 === "5"` is false, because one is a number and one is text.”*
+
+# STAGE functions | Stage 3 · Functions
+goal: Package code into reusable functions with parameters, return values and scope.
+
+Functions are the most important tool in programming. They let you name a piece of logic, reuse it, and build big programs out of small, understandable parts.
+
+@link javascript.info: Functions | https://javascript.info/function-basics
+@link javascript.info: Arrow functions, the basics | https://javascript.info/arrow-functions-basics
+@link Eloquent JavaScript, chapter 3: Functions | https://eloquentjavascript.net/03_functions.html
+@link MDN: Functions guide | https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions
+@link Search YouTube: JavaScript functions explained for beginners | https://www.youtube.com/results?search_query=javascript+functions+explained+beginners
+
+## LESSON why-functions | read | Why functions exist
+Imagine you need to calculate a price with tax in 20 different places in a program. You could copy the calculation 20 times, but then if the tax rate changes, you must find and fix all 20, and missing one creates a bug.
+
+A **function** solves this. You write the logic once, give it a name, and **call** it whenever you need it:
+
+```js
+function withTax(price) {
+  return price * 1.2;
+}
+
+withTax(10);    // 12
+withTax(50);    // 60
+```
+
+Think of a function as a **machine**: you put something in (the input), it does its work, and something comes out (the output). A toaster takes bread and returns toast. You don’t need to know how it works inside to use it.
+
+Functions give you:
+
+- **Reuse:** write once, use many times. Programmers call this *DRY*, “Don’t Repeat Yourself”.
+- **Names:** `calculateShipping(order)` tells you what the code does without reading it.
+- **Smaller problems:** a big program becomes many small functions, each easy to understand and test.
+
+You’ve already been using functions that came with JavaScript: `console.log()`, `Math.round()`, `Number()`. Now you’ll make your own.
+
+## LESSON functions-basics | code | Writing functions
+```js
+function add(a, b) {
+  return a + b;
+}
+
+const result = add(2, 3);   // 5
+```
+
+The parts:
+
+- `function`: the keyword that creates a function.
+- `add`: its name (camelCase, usually a verb: `getTotal`, `showMessage`).
+- `(a, b)`: **parameters**, placeholder names for the inputs.
+- `{ ... }`: the **body**, the code that runs each time the function is called.
+- `return a + b;`: hands the result back and **ends** the function immediately.
+
+Calling `add(2, 3)` runs the body with `a = 2` and `b = 3`. The values you pass in (2 and 3) are called **arguments**.
+
+**Arrow functions** are a shorter way to write a function and are very common in modern code:
+
+```js
+const add = (a, b) => {
+  return a + b;
+};
+
+// If the body is a single expression, you can drop the braces and return:
+const double = n => n * 2;
+```
+@task
+1. Write a function `greet(name)` that **returns** `"Hello, NAME!"`. Use a template literal.
+2. Write an arrow function `square` that returns a number multiplied by itself.
+3. Write a function `fullName(first, last)` that returns both names with a space between.
+@starter
+function greet(name) {
+  // return a greeting
+}
+
+// const square = ...
+
+// function fullName(first, last) { ... }
+
+console.log(greet("Maya"));
+@solution
+function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+const square = n => n * n;
+
+function fullName(first, last) {
+  return `${first} ${last}`;
+}
+
+console.log(greet("Maya"));
+console.log(square(9));
+console.log(fullName("Grace", "Hopper"));
+@hint Inside greet: ``return `Hello, ${name}!`;``
+@hint `const square = n => n * n;`
+@check greet("Maya") returns "Hello, Maya!" :: greet("Maya") === "Hello, Maya!"
+@check greet works for any name :: greet("Li") === "Hello, Li!"
+@check square(7) returns 49 and square(-3) returns 9 :: square(7) === 49 && square(-3) === 9
+@check fullName("Grace", "Hopper") returns "Grace Hopper" :: fullName("Grace", "Hopper") === "Grace Hopper"
+
+## LESSON return-vs-log | code | return versus console.log
+This is the most common confusion for new programmers, so it gets its own lesson.
+
+- `console.log(x)` **shows** a value to *you*, the human, in the output. The program can’t use it afterwards.
+- `return x` **hands the value back** to the code that called the function, so the program can store it or use it in more calculations.
+
+```js
+function logDouble(n) {
+  console.log(n * 2);   // shows it, gives back nothing
+}
+
+function double(n) {
+  return n * 2;         // gives the value back
+}
+
+const a = logDouble(5);   // prints 10, but a is undefined
+const b = double(5);      // prints nothing, b is 10
+console.log(b + 1);       // 11
+```
+
+A function without `return` gives back `undefined`.
+
+Also: **`return` ends the function immediately.** Any code after it in the same block never runs.
+
+> Analogy: `console.log` is like saying the answer out loud. `return` is like writing it on a note and handing it to the person who asked, so they can use it.
+@task
+These functions were written by a beginner, and the checks fail. Fix them so each one **returns** its result:
+
+- `area(w, h)` should return width × height.
+- `isPositive(n)` should return `true` for numbers above 0 and `false` otherwise.
+- `describe(n)` should return `"positive"`, `"negative"` or `"zero"`. (There’s a bug in the order, too.)
+@starter
+function area(w, h) {
+  console.log(w * h);
+}
+
+function isPositive(n) {
+  if (n > 0) {
+    console.log(true);
+  } else {
+    console.log(false);
+  }
+}
+
+function describe(n) {
+  return "positive";
+  if (n < 0) return "negative";
+  if (n === 0) return "zero";
+}
+@solution
+function area(w, h) {
+  return w * h;
+}
+
+function isPositive(n) {
+  return n > 0;
+}
+
+function describe(n) {
+  if (n < 0) return "negative";
+  if (n === 0) return "zero";
+  return "positive";
+}
+@hint Replace each `console.log(...)` with `return ...`.
+@hint In `describe`, the first `return` ends the function straight away, so the checks below it never run. Move `return "positive";` to the end.
+@check area(3, 4) returns 12 :: area(3, 4) === 12
+@check isPositive returns true or false :: isPositive(5) === true && isPositive(-2) === false && isPositive(0) === false
+@check describe works for all three cases :: describe(4) === "positive" && describe(-4) === "negative" && describe(0) === "zero"
+
+## LESSON params-defaults | code | Parameters and default values
+A function can take any number of parameters. Their order matters: arguments are matched to parameters by **position**.
+
+```js
+function introduce(name, age) {
+  return `${name} is ${age}`;
+}
+introduce("Ana", 30);   // "Ana is 30"
+introduce(30, "Ana");   // "30 is Ana": wrong order!
+```
+
+If you leave an argument out, its parameter is `undefined`. You can give a **default value** instead:
+
+```js
+function greet(name = "friend") {
+  return `Hi, ${name}`;
+}
+greet("Sam");   // "Hi, Sam"
+greet();        // "Hi, friend"
+```
+
+Functions can call other functions. Building small functions and combining them is how real programs are made:
+
+```js
+const withTax = price => price * 1.2;
+const format = amount => `$${amount.toFixed(2)}`;
+const priceTag = price => format(withTax(price));
+
+priceTag(10);   // "$12.00"
+```
+@task
+1. Write `formatPrice(amount, currency = "$")` that returns the currency symbol followed by the amount with exactly 2 decimals. `formatPrice(5)` gives `"$5.00"` and `formatPrice(3.5, "€")` gives `"€3.50"`. Use `.toFixed(2)`.
+2. Write `applyDiscount(price, percent = 10)` that returns the price after taking off that percentage. `applyDiscount(200)` gives `180`.
+3. Write `finalPrice(price)` that **uses both functions** to apply the default discount and format it in dollars. `finalPrice(50)` gives `"$45.00"`.
+@starter
+function formatPrice(amount, currency = "$") {
+
+}
+
+function applyDiscount(price, percent = 10) {
+
+}
+
+function finalPrice(price) {
+
+}
+
+console.log(finalPrice(50));
+@solution
+function formatPrice(amount, currency = "$") {
+  return currency + amount.toFixed(2);
+}
+
+function applyDiscount(price, percent = 10) {
+  return price - price * percent / 100;
+}
+
+function finalPrice(price) {
+  return formatPrice(applyDiscount(price));
+}
+
+console.log(finalPrice(50));
+@hint `return currency + amount.toFixed(2);`
+@hint 10% of a price is `price * 10 / 100`. Subtract that from the price.
+@hint `finalPrice` is one line: `return formatPrice(applyDiscount(price));`
+@check formatPrice(5) is "$5.00" :: formatPrice(5) === "$5.00"
+@check formatPrice(3.5, "€") is "€3.50" :: formatPrice(3.5, "€") === "€3.50"
+@check applyDiscount(200) is 180 and applyDiscount(200, 25) is 150 :: applyDiscount(200) === 180 && applyDiscount(200, 25) === 150
+@check finalPrice(50) is "$45.00" :: finalPrice(50) === "$45.00"
+@check finalPrice reuses the other two functions :: /formatPrice/.test(String(finalPrice)) && /applyDiscount/.test(String(finalPrice))
+
+## LESSON scope | read | Scope: where variables live
+**Scope** is the region of code where a variable exists. The rule for `let` and `const` is simple: **a variable lives inside the nearest pair of curly braces `{ }` where it was created**, and inside everything nested within them.
+
+```js
+const appName = "Notes";      // global: visible everywhere
+
+function showTitle() {
+  const title = "My notes";   // local: only inside this function
+  console.log(appName, title); // ✓ can see both
+}
+
+showTitle();
+console.log(title);   // ✗ ReferenceError: title is not defined
+```
+
+The same applies to `if` blocks and loops:
+
+```js
+if (true) {
+  let message = "inside";
+}
+console.log(message);   // ✗ not defined out here
+```
+
+Think of nested boxes: code inside a box can see out into the boxes around it, but nobody outside can see in.
+
+**Why it’s good:** each function has its own private variables, so two functions can both use a variable called `total` without interfering. Keeping variables in the smallest scope possible prevents a huge class of bugs.
+
+**Shadowing:** if an inner scope creates a variable with the same name as an outer one, the inner one hides (“shadows”) the outer one inside that block.
+
+Run the example, then uncomment the last line to see the error.
+@try
+const greeting = "Hello";        // global
+
+function sayHi(name) {
+  const punctuation = "!";       // local to sayHi
+  return greeting + ", " + name + punctuation;
+}
+
+console.log(sayHi("Ana"));
+
+let count = 1;
+if (count > 0) {
+  let count = 99;                // a different, inner count (shadowing)
+  console.log("inside:", count);
+}
+console.log("outside:", count);
+
+// console.log(punctuation);     // uncomment me: ReferenceError
+
+## LESSON callbacks | code | Functions are values (callbacks)
+In JavaScript, a function is a value, just like a number or a string. You can store it in a variable, and **pass it to another function**:
+
+```js
+function shout(text) {
+  return text.toUpperCase() + "!";
+}
+
+function processText(text, transform) {
+  return transform(text);     // call whatever function was passed in
+}
+
+processText("hello", shout);  // "HELLO!"
+```
+
+A function passed into another function is called a **callback**. Note that we pass `shout`, not `shout()`. With brackets you would *call* it and pass its result; without brackets you pass the function itself, so the other function can call it later.
+
+Callbacks are everywhere in JavaScript: running code when a button is clicked, after a timer, after data arrives from the internet, and for every item in a list (next stages). Arrow functions make them short:
+
+```js
+processText("hello", t => t + "?");   // "hello?"
+```
+@task
+1. Write `applyTwice(fn, value)` that calls `fn` on `value`, then calls `fn` again on that result, and returns it. `applyTwice(n => n + 3, 10)` gives `16`.
+2. Write `calculate(a, b, operation)` that returns the result of calling `operation(a, b)`.
+3. Create a `const multiply` arrow function that takes `(a, b)` and returns their product, and use it in a call: `calculate(6, 7, multiply)` should give `42`.
+@starter
+function applyTwice(fn, value) {
+
+}
+
+function calculate(a, b, operation) {
+
+}
+
+// const multiply = ...
+
+console.log(applyTwice(n => n * 2, 5));  // 20
+@solution
+function applyTwice(fn, value) {
+  return fn(fn(value));
+}
+
+function calculate(a, b, operation) {
+  return operation(a, b);
+}
+
+const multiply = (a, b) => a * b;
+
+console.log(applyTwice(n => n * 2, 5));
+console.log(calculate(6, 7, multiply));
+@hint `fn(value)` gives the first result; pass that back into `fn` again: `fn(fn(value))`.
+@hint `calculate` just calls the function it received: `return operation(a, b);`
+@check applyTwice(n => n + 3, 10) returns 16 :: applyTwice(n => n + 3, 10) === 16
+@check applyTwice works with strings :: applyTwice(s => s + "!", "hi") === "hi!!"
+@check calculate(6, 7, multiply) returns 42 :: calculate(6, 7, multiply) === 42
+@check calculate works with any operation :: calculate(10, 4, (a, b) => a - b) === 6
+
+## LESSON quiz-functions | quiz | Quiz: functions
+@q What does `const x = sayHi();` store, if `sayHi` only does `console.log("hi")` and has no `return`?
+- [ ] "hi"
+- [x] undefined
+- [ ] null
+- [ ] An error
+@why A function without `return` gives back `undefined`. `console.log` only shows the text; it doesn’t hand it back.
+
+@q In `function add(a, b) { return a + b; }`, what are `a` and `b`?
+- [ ] Arguments
+- [x] Parameters
+- [ ] Return values
+- [ ] Global variables
+@why Parameters are the placeholder names in the definition. The actual values passed in a call, like `add(2, 3)`, are arguments.
+
+@q What does this print?
+```js
+function test() {
+  return 1;
+  console.log("after");
+}
+console.log(test());
+```
+- [ ] after, then 1
+- [x] 1
+- [ ] after
+- [ ] undefined
+@why `return` ends the function immediately, so the log inside never runs.
+
+@q Which is a correct arrow function that doubles a number?
+- [ ] `const double = n -> n * 2;`
+- [x] `const double = n => n * 2;`
+- [ ] `const double => n * 2;`
+- [ ] `function double => n * 2;`
+@why Arrow functions use `=>`. With one expression, the result is returned automatically.
+
+@q What happens here?
+```js
+function f() {
+  const secret = 42;
+}
+f();
+console.log(secret);
+```
+- [ ] Prints 42
+- [ ] Prints undefined
+- [x] ReferenceError: secret is not defined
+- [ ] Prints nothing
+@why `secret` only exists inside `f` (its scope). Outside, the name doesn’t exist.
+
+@q `greet(name = "friend")` is called as `greet()`. What is `name`?
+- [ ] undefined
+- [x] "friend"
+- [ ] null
+- [ ] ""
+@why A default value is used when the argument is missing.
+
+@q What is the difference between `button.onClick(handle)` and `button.onClick(handle())`?
+- [ ] No difference
+- [x] The first passes the function itself; the second calls it immediately and passes its result
+- [ ] The second is a syntax error
+- [ ] The first calls it twice
+@why Without brackets you pass the function as a value (a callback). With brackets, it runs right away.
+
+@q Why do programmers split code into small functions?
+- [ ] Because JavaScript requires it
+- [ ] To make programs run faster
+- [x] To reuse logic, give it a clear name, and make each piece easy to understand and test
+- [ ] To use more memory
+@why Functions are about organising code for humans: reuse, naming and breaking big problems into small ones.
+
+## LESSON teach-functions | teach | Teach it back: functions
+Explain what a function is, what parameters and `return` do, and the difference between `return` and `console.log`. Use an analogy.
+@point Describes a function as a named, reusable block of code
+@point Explains parameters (inputs) and arguments (the actual values passed in)
+@point Explains that `return` hands a value back and ends the function
+@point Explains why `console.log` is not the same as `return`
+@point Uses an analogy (machine, recipe, vending machine…)
+@minwords 80
+@model
+*“A function is like a vending machine. You build it once and then use it whenever you want. The inputs are the parameters: when I define `function makeDrink(flavour)`, ‘flavour’ is a placeholder, and when I call `makeDrink("lemon")`, “lemon” is the argument filling it in. The body does the work, and `return` is the drink dropping out of the slot: it hands the result back to whoever called the function, so they can store or use it, and it stops the function there. `console.log` is different: it’s like the machine shouting ‘here’s a lemon drink!’ while keeping the drink. You hear it, but your code can’t do anything with it. The point of functions is to write logic once, give it a clear name, and reuse it, so a fix in one place fixes it everywhere.”*
