@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zero to JavaScript Teacher</title>
+<meta name="claude:search" content="A complete interactive JavaScript course for absolute beginners, from what code is to closures, async code, algorithms and teaching others. Learners read short lessons, write code in a built-in editor with automatic checks and hints, take quizzes, write teach-back explanations and review with spaced practice. Dark, two-pane layout like an online coding school or interactive tutorial.">
 <style>
   :root{
     --bg:#151a23; --panel:#1c2230; --panel2:#232b3b; --line:#2b3445;
@@ -199,6 +200,15 @@ addEventListener('pagehide', () => { if (saveTimer) flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && saveTimer) flush(); });
 
 /* ---------------- Helpers ---------------- */
+// Two-click confirmation (pop-up dialogs are blocked in some embedded viewers)
+function armed(btn, prompt, action) {
+  let timer = null; const label = btn.innerHTML;
+  btn.onclick = () => {
+    if (timer) { clearTimeout(timer); timer = null; btn.innerHTML = label; action(); return; }
+    btn.textContent = prompt;
+    timer = setTimeout(() => { timer = null; btn.innerHTML = label; }, 4000);
+  };
+}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -307,10 +317,7 @@ function renderHome() {
       <span class="mini"><i style="width:${d / t * 100}%"></i></span></button>`;
   }).join('')}</div>
   <p class="muted" style="margin-top:30px;font-size:13px">Progress is saved in this browser only. <button class="ghost" id="resetAll" style="font-size:12px;padding:2px 8px">Reset all progress</button></p>`;
-  $('resetAll').onclick = () => {
-    if (!confirm('Erase all progress, saved code and notes in this browser? This cannot be undone.')) return;
-    store.removeItem(STORE_KEY); location.reload();
-  };
+  armed($('resetAll'), 'Click again to erase everything', () => { store.removeItem(STORE_KEY); location.reload(); });
 }
 
 /* ---------------- Stage overview ---------------- */
@@ -378,10 +385,10 @@ function wireCodeTask(L) {
     hb.disabled = hintsShown >= L.hints.length;
   };
   const sb = $('solBtn');
-  if (sb) sb.onclick = () => {
-    if (!confirm('Replace your code with a model solution? Try the hints first: struggling a little is how it sticks.\n\nTip: after reading it, reset and write it again from memory.')) return;
+  if (sb) armed(sb, 'Sure? Click again to replace your code', () => {
     setCode(L.solution); persistCode();
-  };
+    $('hints').insertAdjacentHTML('beforeend', '<div class="hint">📖 Read the solution line by line. Then press Reset and write it again from memory: that is where the learning happens.</div>');
+  });
 }
 
 /* ---------------- Quiz (lessons and review) ---------------- */
@@ -647,10 +654,9 @@ function explainError(msg) {
 /* ---------------- Wiring ---------------- */
 $('runBtn').onclick = run;
 $('clearBtn').onclick = () => { out.innerHTML = ''; };
-$('resetBtn').onclick = () => {
-  if (!confirm('Reset this file to its starting code? Your changes here will be lost.')) return;
+armed($('resetBtn'), 'Click again to reset', () => {
   setCode(view.type === 'play' ? PLAY_START : (view.lesson.starter ?? view.lesson.try ?? '')); persistCode();
-};
+});
 $('menuBtn').onclick = () => nav.classList.toggle('open');
 $('logo').onclick = () => go({ type: 'home' });
 
